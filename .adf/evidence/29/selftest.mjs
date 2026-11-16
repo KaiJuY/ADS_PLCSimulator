@@ -247,11 +247,12 @@ try {
 
   // AC3 polar2Sim
   const embedApply = await load(`${FILE}?embed=1`);
+  const rotateBefore = await embedApply.ev('valueAt(state.rotate[0], performance.now())');
   await embedApply.ev(`polar2Sim.apply({ target: "arm1.rotate", action: "noz1center", durationMs: 0 })`);
   await sleep(200);
   const rotate = await embedApply.ev('[valueAt(state.rotate[0], performance.now()), ARM_ROTATE_DEG.Noz1Center, document.getElementById("Arm1").innerHTML]');
   const baseArm1 = JSON.parse(loadSnapshot).Arm1;
-  check('3 embed: apply sets Arm1 rotate to Noz1Center and redraws #Arm1', rotate[0] === rotate[1] && rotate[2] !== baseArm1, `${rotate[0]} vs ${rotate[1]}`);
+  check('3 embed: apply sets Arm1 rotate to Noz1Center and redraws #Arm1', rotateBefore !== rotate[1] && rotate[0] === rotate[1] && rotate[2] !== baseArm1, `${rotateBefore} -> ${rotate[0]} vs ${rotate[1]}`);
   await close(embedApply);
 
   // one visible tab at a time: a background tab reports visibilityState hidden and does not draw
