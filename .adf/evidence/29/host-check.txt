@@ -1,0 +1,11 @@
+PASS  I1 Host serves the rebuilt page with sim-version  (458cfbf)
+PASS  I2 non-embed: connects to /live and shows the project status from the Host  (["ws://localhost:5230/live"] status=Polar2Chamber)
+PASS  I3 non-embed: corners and legend visible  (["block","grid"])
+PASS  I4 embed via Host: no WebSocket, no request besides the page  (sockets=0 docs=1 extra=[])
+PASS  I5 embed via Host: one ready with the page version  ([{"type":"ready","version":"458cfbf"}])
+PASS  I6 embed via Host: applyState moves Arm1, unknown command reported  ([{"type":"unknownCommand","target":"Nope","action":"X"}])
+PASS  I7 embed via Host: reset returns Arm1 to the initial pose
+PASS  I8 embed via Host: transparent body, chrome hidden, dark theme  (["rgba(0, 0, 0, 0)","none","dark"])
+PASS  I9 no page exceptions
+
+9/9 checks passed, 0 failed

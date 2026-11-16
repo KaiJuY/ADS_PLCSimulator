@@ -1,0 +1,16 @@
+FAIL  I1 Host serves the rebuilt page with sim-version
+FAIL  I2 non-embed: connects to /live and shows the project status from the Host  (["ws://localhost:5231/live","ws://localhost:5231/live","ws://localhost:5231/live","ws://localhost:5231/live"] status=null)
+PASS  I3 non-embed: corners and legend visible  (["block","grid"])
+FAIL  I4 embed via Host: no WebSocket, no request besides the page  (sockets=3 docs=1 extra=[])
+FAIL  I5 embed via Host: one ready with the page version  ([])
+file:///C:/Users/AllenY/Desktop/WorkSpace/Git/AdsPlcSimulator/.adf/evidence/29/host-check.mjs:53
+      throw new Error(`evaluate failed: ${expression}\n${text}`);
+            ^
+
+Error: evaluate failed: polar2Sim.applyState([{ target: "Arm1.Rotate", action: "Noz1Center" }, { target: "Shutter", action: "Open" }])
+ReferenceError: polar2Sim is not defined
+    at <anonymous>:1:1
+    at p.ev (file:///C:/Users/AllenY/Desktop/WorkSpace/Git/AdsPlcSimulator/.adf/evidence/29/host-check.mjs:53:13)
+    at async file:///C:/Users/AllenY/Desktop/WorkSpace/Git/AdsPlcSimulator/.adf/evidence/29/host-check.mjs:102:1
+
+Node.js v24.18.0
