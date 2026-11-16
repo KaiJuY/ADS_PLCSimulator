@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,8 +28,24 @@ const inlined = (source) => source
   .replace(/^import .*$/gm, "")
   .replace(/^export /gm, "")
   .replace(/<\/(body|html)/gi, "<\\/$1");
+const SOURCE_PATHS = ["build.mjs", "runtime.js", "parts.mjs", "kit"];
+function simVersion() {
+  const git = (...args) => execFileSync("git", args, { cwd: HERE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const commit = git("log", "-1", "--abbrev=7", "--format=%h", "--", ...SOURCE_PATHS);
+    if (!commit) return "unknown";
+    if (!git("status", "--porcelain", "--", ...SOURCE_PATHS)) return commit;
+    console.log(`warning: sim version ${commit}-dirty (sources not committed)`);
+    return `${commit}-dirty`;
+  } catch {
+    return "unknown";
+  }
+}
+const version = simVersion();
+
 const script = [
   "\"use strict\";",
+  `const SIM_VERSION = ${JSON.stringify(version)};`,
   inlined(read("kit", "iso-kit.mjs")),
   `const k = { ${Object.keys(k).join(", ")} };`,
   inlined(read("parts.mjs")),
@@ -154,6 +171,28 @@ function build() {
   });
 }
 
+const EMBED_CSS = [
+  "html[data-embed] .iso-plate-corners,html[data-embed] .iso-legend,html[data-embed] #errors,html[data-embed] #Labels{display:none}",
+  "html[data-embed] .iso-plate{padding:0;box-shadow:none}",
+  "html[data-embed],html[data-embed] body{height:100%;overflow:hidden}",
+  "html[data-embed] .iso-page,html[data-embed] .iso-figure,html[data-embed] .iso-plate,html[data-embed] .iso-stage{width:100%;height:100%;margin:0}",
+  "html[data-embed] .iso-svg{width:100%;height:100%}",
+].join("");
+
+const BG_CSS = [
+  "html[data-bg=\"transparent\"]{color-scheme:normal}",
+  "html[data-bg=\"transparent\"] body,html[data-bg=\"transparent\"] .iso-plate{background:transparent}",
+].join("");
+
+const BOOT_SCRIPT = `(() => {
+  const params = new URLSearchParams(location.search);
+  const root = document.documentElement;
+  const theme = params.get("theme");
+  if (theme === "light" || theme === "dark") document.body.dataset.theme = theme;
+  if (params.get("bg") === "transparent") root.dataset.bg = "transparent";
+  if (params.get("embed") === "1") root.dataset.embed = "1";
+})();`;
+
 const PAGE_EXTRA_CSS = [
   ".tube path{fill:none;stroke-linecap:round;vector-effect:none}",
   ".tube-edge{stroke:var(--anatomy-hi)}",
@@ -171,6 +210,8 @@ const PAGE_EXTRA_CSS = [
   ".part-label .lbl-key{fill:var(--anatomy-muted)}",
   ".sim-errors{margin:10px 0 0;padding:0;font:11px/1.5 var(--anatomy-mono);color:var(--anatomy-red);white-space:pre-wrap}",
   ".sim-errors:empty{display:none}",
+  EMBED_CSS,
+  BG_CSS,
 ].join("");
 
 const page = k.plateHtml({
@@ -209,12 +250,23 @@ function classicScript(html) {
   return classic;
 }
 
+function withHeadAndBoot(html, simVersionText) {
+  const escaped = simVersionText.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const headMarker = '<meta charset="utf-8">';
+  const bodyMarker = `<body class="iso" data-theme="${theme}">`;
+  if (!html.includes(headMarker)) throw new Error("head marker not found");
+  if (!html.includes(bodyMarker)) throw new Error("body marker not found");
+  return html
+    .replace(headMarker, () => `${headMarker}<meta name="sim-version" content="${escaped}">`)
+    .replace(bodyMarker, () => `${bodyMarker}<script>${BOOT_SCRIPT}</script>`);
+}
+
 const mismatches = simMismatches();
 if (mismatches.length) {
   console.error(mismatches.join("\n"));
   process.exitCode = 1;
 } else {
   const html = k.pageHtml({ title: "Polar2 Simulation", theme, body: page, script, width: 760 });
-  writeFileSync(outFile, classicScript(html));
+  writeFileSync(outFile, classicScript(withHeadAndBoot(html, version)));
   console.log("wrote", outFile);
 }
