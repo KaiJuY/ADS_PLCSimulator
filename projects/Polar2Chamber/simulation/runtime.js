@@ -222,11 +222,15 @@ const LABELS = {
 };
 const labelOf = (entry, action, value) => (LABELS[entry.type] ?? ((e, a, v) => formatLabel(v, e.unit)))(entry, action, value);
 
+const EMBED = document.documentElement.dataset.embed === "1";
+const notifyHost = (message) => { window.chrome?.webview?.postMessage(message); };
+
 const errorLines = [];
 function reportUnknown(command) {
   errorLines.push("未知指令：" + command.target + " " + command.action);
   if (errorLines.length > ERROR_LINES) errorLines.splice(0, errorLines.length - ERROR_LINES);
   errorsEl.textContent = errorLines.join("\n");
+  notifyHost({ type: "unknownCommand", target: String(command.target ?? ""), action: String(command.action ?? "") });
 }
 
 function afterAction(entry, action, now) {
@@ -406,13 +410,17 @@ document.addEventListener("visibilitychange", refresh);
 
 const setStatus = (text) => { statusEl.textContent = text; };
 
+function resetState() {
+  state = freshState();
+  drawn.clear();
+}
+
 function onMessage(data) {
   if (typeof data !== "object" || data === null) return;
   const now = performance.now();
   if (data.type === "project") {
-    state = freshState();
+    resetState();
     projectName = data.running && data.name ? String(data.name) : null;
-    drawn.clear();
     setStatus(data.running ? String(data.name ?? "") : "Polar2 未執行");
   }
   if (data.type === "simState") (Array.isArray(data.commands) ? data.commands : []).forEach((command) => apply({ ...command, durationMs: 0 }, now, true));
@@ -420,7 +428,23 @@ function onMessage(data) {
   refresh();
 }
 
+Object.defineProperty(window, "polar2Sim", {
+  value: Object.freeze({
+    version: SIM_VERSION,
+    apply(command) { onMessage({ type: "sim", command }); },
+    applyState(commands) { onMessage({ type: "simState", commands }); },
+    reset() {
+      resetState();
+      refresh();
+    },
+  }),
+  enumerable: true,
+  writable: false,
+  configurable: false,
+});
+
 function connect(delay = 500) {
+  if (EMBED) return;
   if (location.protocol === "file:") {
     setStatus("靜態預覽（未連線）");
     return;
@@ -446,3 +470,5 @@ function connect(delay = 500) {
 }
 
 connect();
+refresh();
+notifyHost({ type: "ready", version: SIM_VERSION });

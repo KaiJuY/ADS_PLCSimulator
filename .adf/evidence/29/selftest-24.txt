@@ -1,0 +1,25 @@
+PASS  1 initial: no #FFU, all new groups exist
+PASS  2 Shutter Open reaches SHUTTER_Z.Open, Close returns  (open 56, close 18)
+PASS  3a JogPositive 2 s from -35 reaches about -15  (-14.93)
+PASS  3b Hold freezes the value  (-14.922 / -14.922)
+PASS  3c localStorage holds the frozen value  (-14.922000000476839)
+PASS  3d simState replay of JogPositive restores the stored value  (-14.922000000476839)
+PASS  4 JogNegative stops at -48 and stays busy until Hold  (-48, busy true)
+PASS  5a value 1 gives +4 mm, value -1 returns, value 0 does not move  (4, 0, 0)
+PASS  5b Hold then the same step again, then StepDone, gives +4 mm in total  (4)
+PASS  5c StepDone before the animation ends gives exactly +4, the next step +4 more  (4, 8)
+PASS  5d Hold then the opposite step moves 4 mm from the held position  (18.35573943344249, 14.35573943344249)
+PASS  6a Home ends at a whole number of turns, a second Home keeps it  (0, 0)
+PASS  6b Hold during Home stops the angle  (0.06770845192399373, 0.06770845192399373)
+PASS  6c Home with durationMs 0 is a whole number of turns at once
+PASS  7 flow lines show only with the fan On and SideVent1 Open  (closed false, open true)
+PASS  8a splash drops: 1500 RPM 32, 100 RPM 8, 0 RPM 16  (32, 8, 16)
+PASS  8b drops stop at the Cup2 inner wall with Cup2 Top, at the Cup4 outer wall with no cup raised  (true, true)
+PASS  8c no splash with the nozzle Off or the Holder stopped  (0, 0)
+PASS  8d a Fixed Nozzle starts the splash, a Port does not  (16, 0)
+PASS  9a Damper SEX gives position 1 and label SEX, Drain Select2 gives label Drain 2  ([1,"SEX","Drain 2"])
+PASS  9b Drain label is shown after a simState replay  (["D1 Drain 2"])
+PASS  10a error rows are empty
+PASS  10b no page exceptions
+
+23/23 checks passed, 0 page exceptions

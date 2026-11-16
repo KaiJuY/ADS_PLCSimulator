@@ -175,6 +175,45 @@ node build.mjs
 
 會重新產生 `index.html`（要一起 commit，Host 直接提供這個檔案）。`build.mjs` 在寫出前會檢查 `config/service-behaviors.json` 每個 service 的每筆 `sim`（含 `dryRunAction`）：`target` 與 `action` 必須在 `parts.mjs` 的 `TARGETS` 裡（不分大小寫）。有不符時每筆輸出一行 `sim mismatch: <service> <target> <action>`，exit code 為 1，不寫 `index.html`。環境變數 `POLAR2_SIM_CONFIG` 有值時改讀該路徑的檔案。
 
+### 內嵌模式（#29）
+
+模擬頁可以放進 WPF 的 WebView2。GUI 只複製 `index.html`，用虛擬主機載入，例如 `https://polar2.local/index.html?embed=1&theme=dark&bg=transparent`。
+
+URL 參數（載入時讀一次）：
+
+| 參數 | 值 | 效果 |
+|---|---|---|
+| `embed` | `1`（只有 `1`；`0`、空字串都不算） | 不連 `/live`、不做任何網路存取；隱藏外框內距與陰影、角落文字、圖例、錯誤框、零件標籤；圖面依容器等比縮放，寬高都不超出 |
+| `theme` | `light`、`dark` | 覆寫建置主題；其他值忽略。embed 與非 embed 都適用 |
+| `bg` | `transparent` | 頁面底色與卡片底色透明。embed 與非 embed 都適用 |
+
+不帶 `embed` 時，Host 的 `/simulation/` 頁行為不變。
+
+`window.polar2Sim`（唯讀、不可重新指派）：
+
+| 成員 | 說明 |
+|---|---|
+| `version` | 等於 `<meta name="sim-version">` 的值 |
+| `apply(command)` | 等同 `/live` 的 `{type:"sim", command}` |
+| `applyState(commands)` | 等同 `{type:"simState", commands}`：每筆以 `durationMs: 0` 重播；非陣列時不動作 |
+| `reset()` | 回到初始姿勢，清除標籤、jog 暫存目標與所有開關。不改狀態文字、不清錯誤框、不動 localStorage 的 jog 停止點 |
+
+事件：在 WebView2 中，頁面用 `window.chrome.webview.postMessage(obj)` 送出，宿主由 `WebMessageReceived` 收到 JSON；不在 WebView2 中不送、不報錯。
+
+| 事件 | 時機 |
+|---|---|
+| `{type:"ready", version}` | 初始姿勢畫完後，整頁只送一次 |
+| `{type:"unknownCommand", target, action}` | 每個未知 target 或 action 送一則；`null` 或非物件指令的 target、action 為空字串 |
+
+宿主順序：
+
+- `ready` 在頁面 script 執行時同步送出，早於 `DOMContentLoaded`。要先掛 `WebMessageReceived`，再 `Navigate`。若掛晚了，用 `ExecuteScriptAsync("typeof polar2Sim")` 確認頁面是否已就緒（回傳 `"object"` 表示已就緒）。
+- `applyState` 有 N 筆未知指令就送 N 則 `unknownCommand`。不要重播過期的 state，否則宿主會收到一批未知指令事件。
+
+透明：頁面只把 `body` 與卡片底色設為透明。宿主要把 WebView2 的 `DefaultBackgroundColor` 設為 `Transparent`，否則看到的是 WebView2 自己的底色。零件的遮擋填色仍是卡片色（dark `#131313`、light `#fbfbfa`），零件之間的前後遮擋需要它，所以宿主底色應接近所選主題的卡片色。
+
+版本：`index.html` 含 `<meta name="sim-version" content="...">` 與 `SIM_VERSION`，值為最後改動 `build.mjs`、`runtime.js`、`parts.mjs`、`kit/` 的 commit（7 碼）。這些檔案有未 commit 的改動時加 `-dirty`，build 會印 `warning: sim version <v>-dirty (sources not committed)`；找不到 git 時為 `unknown`。`index.html` 不列入，因為檔案無法含自己所在 commit 的 id。建置順序：先 commit 原始碼，再 `node build.mjs`，再 commit `index.html`。
+
 ### 外形與新增的 target（#24）
 
 箱體在平台下方，4 面各有一個百葉 SideVent 與一個風扇（面 1 為 +x，2 為 +y，3 為 −x，4 為 −y）。箱體底下是 Damper：翻板在 AEX（酸排）與 SEX（溶劑排）兩支管之間。外罩牆、箱體牆與平台都是半透明，所以背面的 SideVent 3、4 與箱體內的風扇看得到。Shutter 是 +y 面的門，Fixed Nozzle 在外罩牆內側，4 支 Arm 的停放點都有 Port 杯。
