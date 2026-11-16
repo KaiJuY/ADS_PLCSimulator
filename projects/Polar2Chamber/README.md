@@ -202,7 +202,7 @@ URL 參數（載入時讀一次）：
 
 | 事件 | 時機 |
 |---|---|
-| `{type:"ready", version}` | 初始姿勢畫完後，整頁只送一次 |
+| `{type:"ready", version}` | 頁面 DOM 為初始姿勢、`polar2Sim` 可用時送出，整頁只送一次。頁面可見時已先重畫一次；頁面隱藏時瀏覽器要等變成可見才繪製 |
 | `{type:"unknownCommand", target, action}` | 每個未知 target 或 action 送一則；`null` 或非物件指令的 target、action 為空字串 |
 
 宿主順序：
