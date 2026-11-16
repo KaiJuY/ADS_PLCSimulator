@@ -1,7 +1,4 @@
 // Page self-test for the Polar2 Simulation embed mode (#29), proposal section 6.
-// Loads projects/Polar2Chamber/simulation/index.html in headless Edge (file: and a local http server on 127.0.0.1),
-// drives it through CDP, and checks DOM, state, network activity and posted host messages.
-// Never opens a socket to the Host or to any AMS port.
 // Usage (repo root): node .adf/evidence/29/selftest.mjs
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -51,7 +48,6 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 const note = (text) => console.log(`NOTE  ${text}`);
 const pages = [];
 
-// Opens a new tab, arms the listeners, then navigates. options: { inject, viewport, transparentBackground }
 async function load(url, options = {}) {
   const created = await browserSend('Target.createTarget', { url: 'about:blank' });
   const targetId = created.result.targetId;
@@ -118,7 +114,6 @@ const networkActivity = (p) => {
 };
 
 try {
-  // load-time snapshot: build-time DOM, before any command
   const base = await load(FILE);
   const loadSnapshot = await snapshotOf(base);
   const loadHint = await base.ev('document.querySelector("[data-corner=hint]").textContent');
@@ -126,7 +121,6 @@ try {
   note(`load-time snapshot has ${ids.length} groups`);
   await close(base);
 
-  // AC1 embed, no network
   requestedPaths.length = 0;
   const embedHttp = await load(`${HTTP}?embed=1`);
   embedHttp.url = `${HTTP}?embed=1`;
@@ -166,7 +160,6 @@ try {
     await close(p);
   }
 
-  // AC2 theme and bg
   const light = await load(`${FILE}?embed=1&theme=light`);
   const lightTheme = await light.ev(`[document.body.dataset.theme, ${styleOf('.iso-plate', '--anatomy-card')}.trim().toLowerCase()]`);
   check('2 ?embed=1&theme=light', lightTheme[0] === 'light' && lightTheme[1] === '#fbfbfa', JSON.stringify(lightTheme));
@@ -245,7 +238,6 @@ try {
   check('2 string check: boot script right after body open tag and before <main',
     bodyOpen > 0 && bootAt === bodyOpen + '<body class="iso" data-theme="dark">'.length && bootAt < mainAt, `${bodyOpen} ${bootAt} ${mainAt}`);
 
-  // AC3 polar2Sim
   const embedApply = await load(`${FILE}?embed=1`);
   const rotateBefore = await embedApply.ev('valueAt(state.rotate[0], performance.now())');
   await embedApply.ev(`polar2Sim.apply({ target: "arm1.rotate", action: "noz1center", durationMs: 0 })`);
@@ -255,7 +247,7 @@ try {
   check('3 embed: apply sets Arm1 rotate to Noz1Center and redraws #Arm1', rotateBefore !== rotate[1] && rotate[0] === rotate[1] && rotate[2] !== baseArm1, `${rotateBefore} -> ${rotate[0]} vs ${rotate[1]}`);
   await close(embedApply);
 
-  // one visible tab at a time: a background tab reports visibilityState hidden and does not draw
+  // a background tab reports visibilityState hidden and does not draw
   const afterCommands = async (script) => {
     const p = await load(FILE);
     await p.ev(script);
@@ -318,7 +310,6 @@ try {
     await close(p);
   }
 
-  // AC4 events
   const visible = await load(`${FILE}?embed=1`, { inject: FAKE_WEBVIEW });
   const visibleMeta = await visible.ev('document.querySelector("meta[name=sim-version]").content');
   const visiblePosted = await visible.ev('window.__posted');
@@ -359,7 +350,6 @@ try {
   check('4 no webview: all commands run with no page exception and no evaluate error', plain.exceptions.length === 0 && plain.evalErrors.length === 0, plain.exceptions.join(' | '));
   await close(plain);
 
-  // AC5 version
   const gitOut = (...args) => execFileSync('git', args, { cwd: SIM_DIR, encoding: 'utf8' }).trim();
   const commit = gitOut('log', '-1', '--abbrev=7', '--format=%h', '--', ...SOURCES);
   const dirty = gitOut('status', '--porcelain', '--', ...SOURCES) !== '';
@@ -392,7 +382,6 @@ try {
   else check('5 clean sources: build equals the committed index.html', matchesRepo);
   rmSync(tempDir, { recursive: true, force: true });
 
-  // AC6 non-embed unchanged
   requestedPaths.length = 0;
   const plainHttp = await load(HTTP);
   await sleep(250);
