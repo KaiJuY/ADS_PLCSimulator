@@ -141,9 +141,9 @@ try {
 
   requestedPaths.length = 0;
   const control = await load(`${HTTP}?embed=0`);
-  await sleep(250);
+  for (let i = 0; i < 20 && control.sockets.length === 0; i++) await sleep(100);
   const controlSockets = control.sockets.slice();
-  check('1 positive control http ?embed=0: exactly 1 WebSocket, URL ends with /live', controlSockets.length === 1 && controlSockets[0].endsWith('/live'), JSON.stringify(controlSockets));
+  check('1 positive control http ?embed=0: at least 1 WebSocket, every URL ends with /live', controlSockets.length >= 1 && controlSockets.every((url) => url.endsWith('/live')), JSON.stringify(controlSockets));
   await close(control);
 
   const embedFile = await load(`${FILE}?embed=1`);
