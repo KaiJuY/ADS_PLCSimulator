@@ -1,0 +1,44 @@
+NOTE  load-time snapshot has 66 groups
+PASS  1 http ?embed=1: no network activity from the page  (requests=0 sockets=0 serverOther=[])
+NOTE  favicon requests seen by server: 1 (browser-made, not counted)
+PASS  1 positive control http ?embed=0: at least 1 WebSocket, every URL ends with /live  (["ws://127.0.0.1:58913/live"])
+PASS  1 file: ?embed=1: no WebSocket, only the document is requested  (sockets=0 others=[])
+PASS  1 embed: errors text set, chrome hidden, plate padding 0 and no shadow  (未知指令：Nope X | ["none","none","none","none"] | ["0px","0px","none"])
+PASS  1 ?embed=0 is not embed: errors and corners visible  (["block","block"])
+PASS  1 ?embed= is not embed: errors and corners visible  (["block","block"])
+PASS  2 ?embed=1&theme=light  (["light","#fbfbfa"])
+PASS  2 ?theme=dark (non-embed)  (#131313)
+PASS  2 ?theme=blue keeps build theme  (dark)
+PASS  2 (no params) keeps build theme  (dark)
+PASS  2 ?embed=1&bg=transparent: body and plate transparent, color-scheme normal  (["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","normal"])
+PASS  2 ?bg=transparent: body and plate transparent, color-scheme normal  (["rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","normal"])
+PASS  2 no bg param: body background is not transparent  (rgb(11, 11, 11))
+PASS  2 transparent bg screenshot: corner alpha is 0  ({"w":1200,"h":300,"a":[0,0,0,0]})
+PASS  2 no bg screenshot with transparent override: corner alpha is 255  ({"w":1200,"h":300,"a":[255,255,255,255]})
+PASS  2 embed 1200x300: figure inside viewport, top and bottom touch, no scroll  ({"pts":[[396.4285583496094,0],[803.5714111328125,0],[396.4285583496094,300],[803.5714111328125,300]],"w":1200,"h":300,"sw":1200,"cw":1200,"sh":300,"ch":300,"bsw":1200,"bsh":300})
+PASS  2 embed 300x1200: figure inside viewport, left and right touch, no scroll  ({"pts":[[0,489.47369384765625],[300,489.47369384765625],[0,710.5263061523438],[300,710.5263061523438]],"w":300,"h":1200,"sw":300,"cw":300,"sh":1200,"ch":1200,"bsw":300,"bsh":1200})
+PASS  2 string check: boot script right after body open tag and before <main  (8261 8297 8679)
+PASS  3 embed: apply sets Arm1 rotate to Noz1Center and redraws #Arm1  (-35 -> 0 vs 0)
+PASS  3 non-embed: polar2Sim.apply equals onMessage sim (3 commands), and differs from load snapshot  (A/B differ: ; A/load differ: Damper,Cup1-back,Cup1-front,Arm1,Labels)
+PASS  3 applyState equals onMessage simState  (A/B differ: ; A/load differ: Damper,Cup1-back,Cup1-front,Arm1,Labels)
+PASS  3 applyState("x") does not throw and changes nothing
+PASS  3 reset: DOM equals load snapshot (Labels group compared by visibility, its hidden text nodes keep stale text), labels cleared, status text unchanged  (differs: Labels; labels 4->0, hint ResetT->ResetT)
+PASS  3 reset keeps the jog stop point in localStorage and projectName  (-32.89399999976158 -> -32.89399999976158, project T)
+PASS  3 embed: polar2Sim API is functions, frozen, not replaceable  (["function","function","function",true,"object","458cfbf"])
+PASS  3 non-embed: polar2Sim API is functions, frozen, not replaceable  (["function","function","function",true,"object","458cfbf"])
+PASS  4 visible page: exactly 1 ready with the meta version, DOM equals load snapshot, drawn > 0  (posted=1 drawn=23)
+PASS  4 apply of unknown commands posts unknownCommand in order  ([{"type":"unknownCommand","target":"Nope","action":"X"},{"type":"unknownCommand","target":"Arm1.Rotate","action":"Fly"},{"type":"unknownCommand","target":"","action":""}])
+PASS  4 applyState posts one unknownCommand per unknown entry (4)  ([{"type":"unknownCommand","target":"A","action":"B"},{"type":"unknownCommand","target":"C","action":"D"},{"type":"unknownCommand","target":"","action":""},{"type":"unknownCommand","target":"","action":""}])
+PASS  4 hidden page: exactly 1 ready, drawn is 0, DOM equals load snapshot  (posted=1 drawn=0)
+PASS  4 no webview: all commands run with no page exception and no evaluate error
+PASS  5 meta, SIM_VERSION and polar2Sim.version equal git log of the sources  (["458cfbf","458cfbf","458cfbf"] expected 458cfbf)
+NOTE  SIM_VERSION in index.html: 458cfbf
+PASS  5 build without git on PATH gives version unknown  ( wrote C:\Users\AllenY\AppData\Local\Temp\sim29-CjbNbS\nogit.html
+)
+PASS  5 two builds are byte-identical
+PASS  5 clean sources: build equals the committed index.html
+PASS  6 http no params: /live WebSocket, corners and legend visible, label shown after a command with a value  (["ws://127.0.0.1:58913/live"] ["block","grid"] label=true)
+PASS  6 file no params: hint corner shows the static-preview text  (靜態預覽（未連線）)
+PASS  6 generated script starts with "use strict";
+
+38/38 checks passed, 0 failed
