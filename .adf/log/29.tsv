@@ -1,0 +1,14 @@
+2026-11-16T21:41:50+08:00	A	issue #29 開立：Polar2 Simulation 內嵌模式 AC1-6，AC7 等單位對照表	Allen	https://github.com/KaiJuY/ADS_PLCSimulator/issues/29	PASSED
+2026-11-16T21:41:50+08:00	B	單一單元 U1（simulation 資料夾 JS 鏈），worktree ../_wt_29-embed from b9273e8；Allen 授權八成把握即繼續	Allen	-	PASSED
+2026-11-16T21:43:30+08:00	C	proposal 完成；版本取最後改動原始碼的 commit（+-dirty/unknown），reset() 只重置狀態不改狀態文字，boot script 插在 body 開頭；Claim 1-8 VERIFIED；與 issue 無衝突	owner	.adf/proposals/29.md	PASSED
+2026-11-16T21:50:40+08:00	E	judge READY（0 blocker、0 major、3 nit 已修入 v2.1）；第 1 輪 20 major 中 19 FIX、1 REBUT（reset 不改狀態文字，待 Allen 確認）	judge	.adf/proposals/29.review.md	READY
+2026-11-16T22:01:54+08:00	F	U1 實作完成（458cfbf 原始碼、8f32f0d index.html sim-version 458cfbf、00194af 證據、6cb18ac positive control 改輪詢）；selftest 38/38、#24 23/23；proposal 補兩個 brief error（Labels 比對可見性、一次一個 tab）	owner	.adf/evidence/29/selftest.txt	PENDING-REVIEW
+2026-11-16T22:03:35+08:00	F	code-reviewer MERGE: yes（0 blocker/major，2 minor：AC3 加前置角度斷言 8ba2cd1；simVersion 無 commit 時回 unknown 符合 spec）；selftest 38/38 x3	reviewer	.adf/evidence/29/selftest.txt	PASSED
+2026-11-16T22:03:35+08:00	G	int/29 由 b9273e8 開出，merge --no-ff impl/29-embed（56c401c），無衝突	owner	-	PENDING-REVIEW
+2026-11-16T22:04:45+08:00	G	cleanup：0 刪除、4 minor 皆保留（refresh 保證 ready 前已畫、iso-stage 為 build 產生、EMBED 常數、無重複邏輯）；comment：11 刪除接受、2 駁回（檔頭用途與執行方式，證據腳本會單獨開啟）、1 保留並縮短；selftest 38/38	owner	int/29	PASSED
+2026-11-16T22:05:31+08:00	H	drift 2 項：證據輸出檔補列 §5；notifyHost 箭頭常數、SOURCE_PATHS 與 version 常數，行為相同，接受程式碼	owner	.adf/proposals/29.md	ACCEPTED
+2026-11-16T22:05:38+08:00	H	structure：0 blocker/major，4 nit 不改（SOURCE_PATHS 手寫清單、字串標記插入會 throw、參數分三處、selftest 留在 evidence 同 #24）	reviewer	-	ACCEPTED
+2026-11-16T22:06:18+08:00	H	correctness：0 blocker/major；low1 README ready 用語修正（commit）；low2 已文件化；low3 版本取法與 reset 一併請 Allen 確認；info 宿主順序已在 README	reviewer	-	ACCEPTED
+2026-11-16T22:08:26+08:00	I	真 Host（25860／5230）9/9：非 embed 連 /live 顯示專案狀態、embed 無網路、ready 458cfbf、applyState／unknownCommand／reset、透明與 dark；舊版頁面反證 I1/I2/I4/I5 FAIL；Host 已停、state.json 未變	owner	.adf/evidence/29/host-check.txt	PASSED
+2026-11-17T02:52:20+08:00	H	gate：1 單元測試 1302/1302（net9.0）；2 CRAP 變更行 0/0（無 C# 變更）；3 mutation 變更行 0 存活	owner	.adf/out/gate-20261117-024858	PASSED
+2026-11-17T03:05:00+08:00	J	合併 int/29 到 main（6528eb8）；關閉 #29；刪除 _wt_29-embed 與 impl/29-embed，保留 int/29；Allen 接受 reset 只回初始姿勢與版本號定義；AC7 未做	Allen	6528eb8	CLOSED
