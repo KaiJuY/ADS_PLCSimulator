@@ -149,7 +149,6 @@ public sealed partial class ServiceHost
             ExecuteRejected = false;
             EntryDryRun = false;
             EntryDuration = null;
-            Process = null;
             // Stryker disable once Boolean: only RetryRejectedAbort reads the flag, and only when ExecuteRejected is true; every refusal sets the flag again and LeaveExecute clears it
             ExecuteAbortPending = false;
         }
@@ -202,6 +201,7 @@ public sealed partial class ServiceHost
             Alive?.Reset();
             ResetStarting();
             BeginExecuteEntry();
+            Process = null;
             Generation = 0;
             EntryToken = null;
             // Stryker disable once Boolean: EntryToken is null here, so Complete and TakeCompletion cannot read the flag before EnterExecute resets it

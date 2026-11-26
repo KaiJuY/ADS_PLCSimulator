@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "modeSvid": 1,
+  "modes": [
+    {
+      "value": 0,
+      "name": "Disable",
+      "deny": []
+    },
+    {
+      "value": 1,
+      "name": "Manual",
+      "deny": [
+        "Module.EMGS"
+      ]
+    },
+    {
+      "value": 2,
+      "name": "DryRun",
+      "deny": [],
+      "dryRun": true
+    },
+    {
+      "value": 3,
+      "name": "Auto",
+      "deny": []
+    }
+  ],
+  "services": {
+    "Arm[1].ArmAlignTest": {
+      "duration": "TestTime",
+      "ranges": [
+        {
+          "field": "NozzleIndex",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Arm[2].ArmAlignTest": {
+      "duration": "TestTime",
+      "ranges": [
+        {
+          "field": "NozzleIndex",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Arm[3].ArmAlignTest": {
+      "duration": "TestTime",
+      "ranges": [
+        {
+          "field": "NozzleIndex",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Arm[4].ArmAlignTest": {
+      "duration": "TestTime",
+      "ranges": [
+        {
+          "field": "NozzleIndex",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Module.FlowCalibration": {
+      "duration": "TestTime",
+      "ranges": [
+        {
+          "field": "ArmIndex",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "field": "ArmNozzleIndex",
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Module.SingleProcess": {
+      "process": {
+        "count": "ProcessStepCount",
+        "maxCount": 50,
+        "time": "ProcessSteps[i].ProcessTime",
+        "cycle": {
+          "control": "ProcessSteps[i].CycleControl",
+          "start": 1,
+          "end": 2,
+          "count": "ProcessSteps[i].CycleCount"
+        },
+        "trace": {
+          "countErrorId": 111,
+          "stepErrorId": 112,
+          "cycleErrorId": 113
+        },
+        "checks": [
+          {
+            "field": "ProcessSteps[i].ArmIndex",
+            "min": 0,
+            "max": 4
+          },
+          {
+            "field": "ProcessSteps[i].RecipeIndex",
+            "min": 0,
+            "max": 0,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 0
+            }
+          },
+          {
+            "field": "ProcessSteps[i].ArmNozzleIndex",
+            "min": 0,
+            "max": 0,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 0
+            }
+          },
+          {
+            "field": "RecipeCount",
+            "min": 1,
+            "max": 50,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 1
+            }
+          },
+          {
+            "field": "ProcessSteps[i].RecipeIndex",
+            "min": 1,
+            "maxField": "RecipeCount",
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 1
+            }
+          },
+          {
+            "field": "ProcessSteps[i].ArmNozzleIndex",
+            "min": 1,
+            "max": 3,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 1
+            }
+          },
+          {
+            "field": "RecipeCount",
+            "min": 1,
+            "max": 50,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 2
+            }
+          },
+          {
+            "field": "ProcessSteps[i].RecipeIndex",
+            "min": 1,
+            "maxField": "RecipeCount",
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 2
+            }
+          },
+          {
+            "field": "ProcessSteps[i].ArmNozzleIndex",
+            "min": 1,
+            "max": 3,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 2
+            }
+          },
+          {
+            "field": "RecipeCount",
+            "min": 1,
+            "max": 50,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 3
+            }
+          },
+          {
+            "field": "ProcessSteps[i].RecipeIndex",
+            "min": 1,
+            "maxField": "RecipeCount",
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 3
+            }
+          },
+          {
+            "field": "ProcessSteps[i].ArmNozzleIndex",
+            "min": 1,
+            "max": 3,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 3
+            }
+          },
+          {
+            "field": "RecipeCount",
+            "min": 1,
+            "max": 50,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 4
+            }
+          },
+          {
+            "field": "ProcessSteps[i].RecipeIndex",
+            "min": 1,
+            "maxField": "RecipeCount",
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 4
+            }
+          },
+          {
+            "field": "ProcessSteps[i].ArmNozzleIndex",
+            "min": 1,
+            "max": 3,
+            "when": {
+              "field": "ProcessSteps[i].ArmIndex",
+              "equals": 4
+            }
+          },
+          {
+            "field": "ProcessSteps[i].RotateDirection",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "field": "ProcessSteps[i].RotateSpeed",
+            "greaterThan": 0
+          },
+          {
+            "field": "ProcessSteps[i].CycleControl",
+            "min": 0,
+            "max": 2
+          },
+          {
+            "field": "ProcessSteps[i].CycleCount",
+            "min": 1,
+            "max": 65535,
+            "when": {
+              "field": "ProcessSteps[i].CycleControl",
+              "equals": 1
+            }
+          },
+          {
+            "field": "ProcessSteps[i].CycleCount",
+            "min": 0,
+            "max": 0,
+            "when": {
+              "field": "ProcessSteps[i].CycleControl",
+              "equals": 2
+            }
+          }
+        ]
+      }
+    },
+    "Arm[1].Rotate.NozzlePortPosition": {
+      "onEnter": [
+        {
+          "svid": 101101381,
+          "value": {
+            "ecid": 1009
+          }
+        }
+      ],
+      "beforeComplete": [
+        {
+          "svid": 101101466,
+          "value": {
+            "ecid": 1018
+          }
+        }
+      ],
+      "onLeave": [
+        {
+          "svid": 101101381,
+          "value": {
+            "constant": 0
+          }
+        }
+      ]
+    },
+    "Arm[2].Rotate.NozzlePortPosition": {
+      "onEnter": [
+        {
+          "svid": 101101396,
+          "value": {
+            "ecid": 1109
+          }
+        }
+      ],
+      "beforeComplete": [
+        {
+          "svid": 101101471,
+          "value": {
+            "ecid": 1118
+          }
+        }
+      ],
+      "onLeave": [
+        {
+          "svid": 101101396,
+          "value": {
+            "constant": 0
+          }
+        }
+      ]
+    },
+    "Arm[3].Rotate.NozzlePortPosition": {
+      "onEnter": [
+        {
+          "svid": 101101411,
+          "value": {
+            "ecid": 1209
+          }
+        }
+      ],
+      "beforeComplete": [
+        {
+          "svid": 101101476,
+          "value": {
+            "ecid": 1218
+          }
+        }
+      ],
+      "onLeave": [
+        {
+          "svid": 101101411,
+          "value": {
+            "constant": 0
+          }
+        }
+      ]
+    },
+    "Arm[4].Rotate.NozzlePortPosition": {
+      "onEnter": [
+        {
+          "svid": 101101426,
+          "value": {
+            "ecid": 1309
+          }
+        }
+      ],
+      "beforeComplete": [
+        {
+          "svid": 101101481,
+          "value": {
+            "ecid": 1318
+          }
+        }
+      ],
+      "onLeave": [
+        {
+          "svid": 101101426,
+          "value": {
+            "constant": 0
+          }
+        }
+      ]
+    },
+    "Cup[1].Lift.IncrementalJog": {
+      "beforeComplete": [
+        {
+          "svid": 101101486,
+          "value": {
+            "addParam": "Position"
+          }
+        }
+      ]
+    },
+    "Cup[2].Lift.IncrementalJog": {
+      "beforeComplete": [
+        {
+          "svid": 101101491,
+          "value": {
+            "addParam": "Position"
+          }
+        }
+      ]
+    },
+    "Cup[3].Lift.IncrementalJog": {
+      "beforeComplete": [
+        {
+          "svid": 101101496,
+          "value": {
+            "addParam": "Position"
+          }
+        }
+      ]
+    },
+    "Cup[4].Lift.IncrementalJog": {
+      "beforeComplete": [
+        {
+          "svid": 101101501,
+          "value": {
+            "addParam": "Position"
+          }
+        }
+      ]
+    }
+  }
+}

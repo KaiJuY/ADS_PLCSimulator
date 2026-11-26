@@ -1,0 +1,639 @@
+// Public 47bead0 registrations and the PLC ExternalInterface simulated service table.
+
+// Unregistered members of the public DUT retain ServiceId 0.
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.SetMode,
+    ServiceId := E_ChamberServiceId.ModuleSetMode,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.SetConfig,
+    ServiceId := E_ChamberServiceId.ModuleSetConfig,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.Initial,
+    ServiceId := E_ChamberServiceId.ModuleInitial,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Arm1LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Arm1LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Arm1LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.OPR,
+    ServiceId := E_ChamberServiceId.Arm1RotateOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.JogPositive,
+    ServiceId := E_ChamberServiceId.Arm1RotateJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.JogNegative,
+    ServiceId := E_ChamberServiceId.Arm1RotateJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Arm1RotateIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.NegativeLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotateNegativeLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.PositiveLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotatePositiveLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.NozzlePortPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotateNozzlePortPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.Nozzle1CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotateNozzle1CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.Nozzle2CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotateNozzle2CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Rotate.Nozzle3CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm1RotateNozzle3CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Arm2LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Arm2LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Arm2LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.OPR,
+    ServiceId := E_ChamberServiceId.Arm2RotateOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.JogPositive,
+    ServiceId := E_ChamberServiceId.Arm2RotateJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.JogNegative,
+    ServiceId := E_ChamberServiceId.Arm2RotateJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Arm2RotateIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.NegativeLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotateNegativeLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.PositiveLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotatePositiveLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.NozzlePortPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotateNozzlePortPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.Nozzle1CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotateNozzle1CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.Nozzle2CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotateNozzle2CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Rotate.Nozzle3CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm2RotateNozzle3CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Arm3LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Arm3LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Arm3LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.OPR,
+    ServiceId := E_ChamberServiceId.Arm3RotateOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.JogPositive,
+    ServiceId := E_ChamberServiceId.Arm3RotateJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.JogNegative,
+    ServiceId := E_ChamberServiceId.Arm3RotateJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Arm3RotateIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.NegativeLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotateNegativeLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.PositiveLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotatePositiveLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.NozzlePortPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotateNozzlePortPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.Nozzle1CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotateNozzle1CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.Nozzle2CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotateNozzle2CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Rotate.Nozzle3CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm3RotateNozzle3CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Arm4LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Arm4LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Arm4LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.OPR,
+    ServiceId := E_ChamberServiceId.Arm4RotateOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.JogPositive,
+    ServiceId := E_ChamberServiceId.Arm4RotateJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.JogNegative,
+    ServiceId := E_ChamberServiceId.Arm4RotateJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Arm4RotateIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.NegativeLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotateNegativeLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.PositiveLimitPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotatePositiveLimitPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.NozzlePortPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotateNozzlePortPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.Nozzle1CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotateNozzle1CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.Nozzle2CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotateNozzle2CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Rotate.Nozzle3CenterPosition,
+    ServiceId := E_ChamberServiceId.Arm4RotateNozzle3CenterPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Nozzle[1].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm1Nozzle1ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Nozzle[1].ChemicalCirculate,
+    ServiceId := E_ChamberServiceId.Arm1Nozzle1ChemicalCirculate,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Nozzle[2].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm1Nozzle2ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Nozzle[3].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm1Nozzle3ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].Nozzle[3].ChemicalCirculate,
+    ServiceId := E_ChamberServiceId.Arm1Nozzle3ChemicalCirculate,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].NozzlePort.Supply[1],
+    ServiceId := E_ChamberServiceId.Arm1NozzlePortNozzle1Supply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].NozzlePort.Supply[2],
+    ServiceId := E_ChamberServiceId.Arm1NozzlePortNozzle2Supply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].NozzlePort.DrainSelect,
+    ServiceId := E_ChamberServiceId.Arm1NozzlePortDrainSelect,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].NozzleClean,
+    ServiceId := E_ChamberServiceId.Arm1NozzleClean,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].NozzlePreflush,
+    ServiceId := E_ChamberServiceId.Arm1NozzlePreflush,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Nozzle[1].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm2Nozzle1ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Nozzle[1].ChemicalCirculate,
+    ServiceId := E_ChamberServiceId.Arm2Nozzle1ChemicalCirculate,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Nozzle[2].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm2Nozzle2ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Nozzle[3].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm2Nozzle3ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].Nozzle[3].ChemicalCirculate,
+    ServiceId := E_ChamberServiceId.Arm2Nozzle3ChemicalCirculate,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].NozzlePort.Supply[1],
+    ServiceId := E_ChamberServiceId.Arm2NozzlePortNozzle1Supply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].NozzlePort.Supply[2],
+    ServiceId := E_ChamberServiceId.Arm2NozzlePortNozzle2Supply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].NozzlePort.DrainSelect,
+    ServiceId := E_ChamberServiceId.Arm2NozzlePortDrainSelect,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].NozzleClean,
+    ServiceId := E_ChamberServiceId.Arm2NozzleClean,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].NozzlePreflush,
+    ServiceId := E_ChamberServiceId.Arm2NozzlePreflush,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Nozzle[1].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm3Nozzle1ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].Nozzle[2].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm3Nozzle2ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].NozzlePreflush,
+    ServiceId := E_ChamberServiceId.Arm3NozzlePreflush,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].Nozzle[1].ChemicalSupply,
+    ServiceId := E_ChamberServiceId.Arm4Nozzle1ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].ArmTest,
+    ServiceId := E_ChamberServiceId.Arm1ArmTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].ArmTest,
+    ServiceId := E_ChamberServiceId.Arm2ArmTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].ArmTest,
+    ServiceId := E_ChamberServiceId.Arm3ArmTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].ArmTest,
+    ServiceId := E_ChamberServiceId.Arm4ArmTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[1].ArmAlignTest,
+    ServiceId := E_ChamberServiceId.Arm1ArmAlignTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[2].ArmAlignTest,
+    ServiceId := E_ChamberServiceId.Arm2ArmAlignTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[3].ArmAlignTest,
+    ServiceId := E_ChamberServiceId.Arm3ArmAlignTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Arm[4].ArmAlignTest,
+    ServiceId := E_ChamberServiceId.Arm4ArmAlignTest,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Cup1LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Cup1LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Cup1LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Cup2LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Cup2LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Cup2LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Cup3LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Cup3LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Cup3LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.Cup4LiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.Cup4LiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.OPR,
+    ServiceId := E_ChamberServiceId.Cup4LiftOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.MiddlePosition,
+    ServiceId := E_ChamberServiceId.Cup4LiftMiddlePosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].DrainerSelect,
+    ServiceId := E_ChamberServiceId.Cup1DrainerSelect,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].DrainerSelect,
+    ServiceId := E_ChamberServiceId.Cup2DrainerSelect,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].DrainerSelect,
+    ServiceId := E_ChamberServiceId.Cup3DrainerSelect,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Vacuum.On,
+    ServiceId := E_ChamberServiceId.HolderVacuumOn,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Vacuum.Off,
+    ServiceId := E_ChamberServiceId.HolderVacuumOff,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Rotate.OPR,
+    ServiceId := E_ChamberServiceId.HolderRotateOPR,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Rotate.MoveModulo,
+    ServiceId := E_ChamberServiceId.HolderRotateMoveModulo,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Rotate.MoveVelocityCW,
+    ServiceId := E_ChamberServiceId.HolderRotateMoveVelocityCW,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Rotate.MoveVelocityCCW,
+    ServiceId := E_ChamberServiceId.HolderRotateMoveVelocityCCW,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.FixedNozzle[1],
+    ServiceId := E_ChamberServiceId.FixedNozzle1ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.FixedNozzle[2],
+    ServiceId := E_ChamberServiceId.FixedNozzle2ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.FixedNozzle[3],
+    ServiceId := E_ChamberServiceId.FixedNozzle3ChemicalSupply,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.OutsideRing.Lift.TopPosition,
+    ServiceId := E_ChamberServiceId.OutsideRingLiftTopPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.OutsideRing.Lift.DownPosition,
+    ServiceId := E_ChamberServiceId.OutsideRingLiftDownPosition,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[1].SupplyFlowPID,
+    ServiceId := E_ChamberServiceId.ExhaustFan1SupplyFlowPID,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[1].SetSpeed,
+    ServiceId := E_ChamberServiceId.ExhaustFan1SetSpeed,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[2].SupplyFlowPID,
+    ServiceId := E_ChamberServiceId.ExhaustFan2SupplyFlowPID,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[2].SetSpeed,
+    ServiceId := E_ChamberServiceId.ExhaustFan2SetSpeed,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[3].SupplyFlowPID,
+    ServiceId := E_ChamberServiceId.ExhaustFan3SupplyFlowPID,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[3].SetSpeed,
+    ServiceId := E_ChamberServiceId.ExhaustFan3SetSpeed,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[4].SupplyFlowPID,
+    ServiceId := E_ChamberServiceId.ExhaustFan4SupplyFlowPID,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Fan[4].SetSpeed,
+    ServiceId := E_ChamberServiceId.ExhaustFan4SetSpeed,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.FanAll.SupplyFlowPID,
+    ServiceId := E_ChamberServiceId.ExhaustFanAllSupplyFlowPID,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Damper.AEX,
+    ServiceId := E_ChamberServiceId.ExhaustDamperAEX,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Exhaust.Damper.SEX,
+    ServiceId := E_ChamberServiceId.ExhaustDamperSEX,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[1].Open,
+    ServiceId := E_ChamberServiceId.SideVent1Open,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[1].Close,
+    ServiceId := E_ChamberServiceId.SideVent1Close,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[2].Open,
+    ServiceId := E_ChamberServiceId.SideVent2Open,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[2].Close,
+    ServiceId := E_ChamberServiceId.SideVent2Close,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[3].Open,
+    ServiceId := E_ChamberServiceId.SideVent3Open,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[3].Close,
+    ServiceId := E_ChamberServiceId.SideVent3Close,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[4].Open,
+    ServiceId := E_ChamberServiceId.SideVent4Open,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVent[4].Close,
+    ServiceId := E_ChamberServiceId.SideVent4Close,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVentAll.Open,
+    ServiceId := E_ChamberServiceId.SideVentAllOpen,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.SideVentAll.Close,
+    ServiceId := E_ChamberServiceId.SideVentAllClose,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.SingleProcess,
+    ServiceId := E_ChamberServiceId.ModuleSingleProcess,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.EMGS,
+    ServiceId := E_ChamberServiceId.ModuleEMGS,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.FlowCalibration,
+    ServiceId := E_ChamberServiceId.ModuleFlowCalibration,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Module.CupChamberClean,
+    ServiceId := E_ChamberServiceId.ModuleCupChamberClean,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Gripper.Open,
+    ServiceId := E_ChamberServiceId.HolderGripperOpen,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Holder.Gripper.Close,
+    ServiceId := E_ChamberServiceId.HolderGripperClose,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.OutsideRing.Rotate.MoveVelocityCW,
+    ServiceId := E_ChamberServiceId.OutsideRingRotateMoveVelocityCW,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.OutsideRing.Rotate.MoveVelocityCCW,
+    ServiceId := E_ChamberServiceId.OutsideRingRotateMoveVelocityCCW,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.JogPositive,
+    ServiceId := E_ChamberServiceId.Cup1LiftJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.JogPositive,
+    ServiceId := E_ChamberServiceId.Cup2LiftJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.JogPositive,
+    ServiceId := E_ChamberServiceId.Cup3LiftJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.JogPositive,
+    ServiceId := E_ChamberServiceId.Cup4LiftJogPositive,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.JogNegative,
+    ServiceId := E_ChamberServiceId.Cup1LiftJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.JogNegative,
+    ServiceId := E_ChamberServiceId.Cup2LiftJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.JogNegative,
+    ServiceId := E_ChamberServiceId.Cup3LiftJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.JogNegative,
+    ServiceId := E_ChamberServiceId.Cup4LiftJogNegative,
+    CompletionBehavior := E_ServiceCompletionBehavior.ExecuteUntilExternalStop);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Cup1LiftIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Cup2LiftIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Cup3LiftIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.IncrementalJog,
+    ServiceId := E_ChamberServiceId.Cup4LiftIncrementalJog,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[1].Lift.DecoupleStop,
+    ServiceId := E_ChamberServiceId.Cup1LiftDecoupleStop,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[2].Lift.DecoupleStop,
+    ServiceId := E_ChamberServiceId.Cup2LiftDecoupleStop,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[3].Lift.DecoupleStop,
+    ServiceId := E_ChamberServiceId.Cup3LiftDecoupleStop,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);
+
+F_SetServiceIdentity(Status := ServiceStatus.Cup[4].Lift.DecoupleStop,
+    ServiceId := E_ChamberServiceId.Cup4LiftDecoupleStop,
+    CompletionBehavior := E_ServiceCompletionBehavior.NaturalCompletion);

@@ -14,7 +14,7 @@ public sealed class ModuleConfigTests : IDisposable
     private static readonly string s_boundaryMember = new('q', 225);
 
     private static readonly string s_smallProgram = $$"""
-        TYPE E_DescriptorType : (Integer_32bit := 1, Float_32bit, String_80byte, DateTime, Boolean); END_TYPE
+        TYPE E_DescriptorType : (Integer_32bit := 1, Float_32bit, String_80byte, DateTime, Boolean, Float_64bit := 7, Unsigned_16bit := 11); END_TYPE
         TYPE ST_ExtDescriptor : STRUCT Id : UDINT; Name : STRING(30); DataType : E_DescriptorType; Unit : STRING(10); Value : STRING(80); END_STRUCT END_TYPE
         TYPE ST_ConfigParamDescriptor EXTENDS ST_ExtDescriptor : STRUCT IsBound : BOOL; HasLimits : BOOL; LowerLimit : LREAL; UpperLimit : LREAL; END_STRUCT END_TYPE
         TYPE ST_VariableStatus : STRUCT PublishedCount : UINT; END_STRUCT END_TYPE
@@ -130,19 +130,22 @@ public sealed class ModuleConfigTests : IDisposable
 
     [Theory]
     [Trait("AC", "8")]
-    [InlineData("DINT", "Integer_32bit", "0")]
-    [InlineData("REAL", "Float_32bit", "0.0")]
-    [InlineData("BOOL", "Boolean", "FALSE")]
-    [InlineData("STRING", "String_80byte", "")]
-    public void Publish_maps_each_data_type_to_descriptor_and_initial_value(string dataType, string descriptor, string value)
+    [InlineData("variableList", "ModuleVariableList", "DINT", "Integer_32bit", "0")]
+    [InlineData("variableList", "ModuleVariableList", "REAL", "Float_32bit", "0.0")]
+    [InlineData("variableList", "ModuleVariableList", "BOOL", "Boolean", "FALSE")]
+    [InlineData("variableList", "ModuleVariableList", "STRING", "String_80byte", "")]
+    [InlineData("configParamList", "ModuleConfigParamList", "UINT", "Unsigned_16bit", "0")]
+    [InlineData("configParamList", "ModuleConfigParamList", "LREAL", "Float_64bit", "0.0")]
+    public void Publish_maps_each_data_type_to_descriptor_and_initial_value(
+        string configList, string symbolList, string dataType, string descriptor, string value)
     {
         ProcessImage image = _small.CreateProcessImage();
         ModuleConfigFile config = ModuleConfigPublisher.Parse(
-            Module($$"""{"enabled":true,"slot":1,"id":1,"variableList":[{"id":1,"name":"a","unit":"","dataType":"{{dataType}}"}]}"""), Path);
+            Module($$"""{"enabled":true,"slot":1,"id":1,"{{configList}}":[{"id":1,"name":"a","unit":"","dataType":"{{dataType}}"}]}"""), Path);
 
         ModuleConfigPublisher.Publish(config, Path, _small.Symbols, image);
 
-        AssertDescriptor(image, _small, "GVL_Module.Chamber_Control[1].ModuleVariableList[1]", 1, "a", descriptor, "", value);
+        AssertDescriptor(image, _small, $"GVL_Module.Chamber_Control[1].{symbolList}[1]", 1, "a", descriptor, "", value);
     }
 
     [Fact]

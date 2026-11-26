@@ -148,7 +148,8 @@ internal sealed class ServiceRules
             ResolveAll(behavior.OnEnter),
             ResolveAll(behavior.BeforeComplete),
             ResolveAll(behavior.OnLeave),
-            behavior.Process is null ? null : ProcessRules.Create(symbols, modulePath, param, behavior.Process),
+            behavior.Process is null ? null : ProcessRules.Create(
+                symbols, modulePath, param, behavior.Process, $"{modulePath}.ServiceStatus.{relativeService}"),
             (behavior.Sim ?? []).Select(action => ResolveSim(symbols, modulePath, param, action)).ToList());
     }
 
@@ -164,12 +165,16 @@ internal sealed class ServiceRules
         // TIME is an unsigned millisecond count, so "greater than 0" means "not 0".
         if (_duration is { } duration && PlcValue.ToInt64(image.ReadValue(duration)) == 0)
             return new EntryCheck(ParamOutOfRangeId, 0, $"{_durationField} must be greater than 0.");
-        if (_process is null)
+        if (_process is null || _process.RecordsTrace)
             return EntryCheck.Pass;
         return _process.Check(image);
     }
 
     public ProcessRun? StartProcess(ProcessImage image, TimeSpan now, bool dryRun) => _process?.Start(image, now, dryRun);
+
+    public bool RecordsTrace => _process is { RecordsTrace: true };
+
+    public (EntryCheck Check, ProcessRun? Run) PrepareProcess(ProcessImage image) => _process!.Prepare(image);
 
     private static EntryCheck CheckInteger(ResolvedRange range, ProcessImage image)
     {

@@ -1,0 +1,16 @@
+{
+  "nodes": [
+    {
+      "id": "host",
+      "type": "service.host",
+      "x": 40,
+      "y": 60,
+      "params": {
+        "root": "GVL_Module.Chamber_Control[1]",
+        "identityFile": "plc/ServiceIdentity/ChamberServices.txt",
+        "defaultDelayMs": "100"
+      }
+    }
+  ],
+  "links": []
+}

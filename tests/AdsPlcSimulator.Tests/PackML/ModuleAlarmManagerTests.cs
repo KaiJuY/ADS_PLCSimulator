@@ -15,13 +15,93 @@ public class ModuleAlarmManagerTests
     private static AlarmAckRequest AckAll(uint requestId) =>
         new(requestId, (long)AlarmAckCommand.AcknowledgeAll, 0, 0, true);
 
-    private static IReadOnlyList<ExtAlarm?> Cycle(ModuleAlarmManager manager, Action? sources = null, AlarmAckRequest ack = default, uint moduleId = Module)
+    private static IReadOnlyList<ExtAlarm?> Cycle(ModuleAlarmManager manager, Action? sources = null, AlarmAckRequest ack = default,
+        uint moduleId = Module, AlarmResetRequest reset = default)
     {
         manager.BeginCycle(moduleId);
         manager.ProcessAcknowledgement(ack);
+        manager.ProcessReset(reset);
         sources?.Invoke();
         manager.EndCycle();
         return manager.Publish();
+    }
+
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(7u)]
+    public void ResetOne_requires_an_inactive_acknowledged_manual_alarm(uint serviceId)
+    {
+        var manager = new ModuleAlarmManager(4);
+        var alarm = Alarm(serviceId, 10) with { Severity = AlarmSeverity.ManualResetAlarm };
+        void Observe()
+        {
+            if (serviceId == 0)
+                manager.ObserveHookAlarm(alarm);
+            else
+                manager.ObserveServiceAlarm(alarm);
+        }
+        var reset = new AlarmResetRequest(1, (long)AlarmResetCommand.ResetOne, 10, serviceId, true);
+        Cycle(manager, Observe);
+        Cycle(manager, Observe, AckAll(1), reset: reset);
+        Assert.Equal(new AlarmResetReply(1, false, AlarmResetError.NotResettable, 0), manager.Status.Reset);
+
+        Assert.False(Cycle(manager)[0]!.Active);
+        Cycle(manager, Observe); // Reactivation drops the previous acknowledgement.
+        Assert.False(Cycle(manager)[0]!.Acknowledged);
+        Cycle(manager, reset: reset with { RequestId = 2 });
+        Assert.Equal(new AlarmResetReply(2, false, AlarmResetError.NotResettable, 0), manager.Status.Reset);
+
+        Assert.True(Cycle(manager, ack: AckAll(2))[0]!.Acknowledged);
+        Assert.Null(Cycle(manager, reset: reset with { RequestId = 3 })[0]);
+        Assert.Equal(new AlarmResetReply(3, true, AlarmResetError.None, 1), manager.Status.Reset);
+    }
+
+    [Fact]
+    public void ResetAll_clears_only_eligible_hook_and_service_alarms()
+    {
+        var manager = new ModuleAlarmManager(5);
+        ExtAlarm manual = Alarm(1, 10) with { Severity = AlarmSeverity.ManualResetAlarm };
+        Cycle(manager, () =>
+        {
+            manager.ObserveServiceAlarm(manual);
+            manager.ObserveHookAlarm(manual with { ServiceId = 0 });
+            manager.ObserveServiceAlarm(manual with { MainErrorId = 11 });
+        });
+        Cycle(manager, () =>
+        {
+            manager.ObserveServiceAlarm(manual with { MainErrorId = 11 });
+            manager.ObserveHookAlarm(manual with { ServiceId = 0, MainErrorId = 12 });
+        }, AckAll(1));
+        var reset = new AlarmResetRequest(1, (long)AlarmResetCommand.ResetAll, 0, 0, true);
+        var remaining = Cycle(manager, reset: reset);
+        Assert.Equal(new AlarmResetReply(1, true, AlarmResetError.None, 2), manager.Status.Reset);
+        Assert.Equal([11u, 12u], remaining.OfType<ExtAlarm>().Select(a => a.MainErrorId));
+
+        Cycle(manager, reset: reset with { RequestId = 2 });
+        Assert.Equal(new AlarmResetReply(1, true, AlarmResetError.None, 2), manager.Status.Reset);
+        Cycle(manager);
+        Assert.Equal(new AlarmResetReply(1, false, AlarmResetError.None, 0), manager.Status.Reset);
+        Cycle(manager, reset: reset);
+        Assert.Equal(new AlarmResetReply(1, false, AlarmResetError.DuplicateRequest, 0), manager.Status.Reset);
+        Cycle(manager, moduleId: Module + 1, reset: reset);
+        Assert.Equal(new AlarmResetReply(1, true, AlarmResetError.None, 0), manager.Status.Reset);
+    }
+
+    [Theory]
+    [InlineData(0u, 1, 0u, 0u, AlarmResetError.InvalidRequestId)]
+    [InlineData(1u, 3, 0u, 0u, AlarmResetError.InvalidCommand)]
+    [InlineData(1u, 1, 0u, 1u, AlarmResetError.AlarmNotFound)]
+    [InlineData(1u, 1, 10u, 2u, AlarmResetError.AlarmNotFound)]
+    [InlineData(1u, 1, 10u, 0u, AlarmResetError.AlarmNotFound)]
+    [InlineData(1u, 1, 10u, 1u, AlarmResetError.NotResettable)]
+    public void Reset_returns_the_plc_error_for_invalid_requests(uint requestId, long command, uint errorId,
+        uint serviceId, AlarmResetError error)
+    {
+        var manager = new ModuleAlarmManager(4);
+        Cycle(manager, () => manager.ObserveServiceAlarm(Alarm(1, 10)));
+        var remaining = Cycle(manager, reset: new AlarmResetRequest(requestId, command, errorId, serviceId, true));
+        Assert.Equal(10u, remaining[0]!.MainErrorId);
+        Assert.Equal(new AlarmResetReply(requestId, false, error, 0), manager.Status.Reset);
     }
 
     [Fact]

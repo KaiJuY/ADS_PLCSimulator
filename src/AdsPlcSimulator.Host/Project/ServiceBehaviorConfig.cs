@@ -145,6 +145,8 @@ internal sealed record ProcessConfig
 
     public CycleConfig? Cycle { get; init; }
 
+    public ProcessTraceOptions? Trace { get; init; }
+
     public List<ProcessCheckConfig?>? Checks { get; init; } = [];
 
     public List<ProcessWriteConfig?>? Writes { get; init; } = [];
@@ -154,6 +156,8 @@ internal sealed record ProcessConfig
         (process => string.IsNullOrWhiteSpace(process.Count) || string.IsNullOrWhiteSpace(process.Time), "{0}: count and time are required."),
         (process => process.MaxCount is null or < 1, "{0}: maxCount must be 1 or more."),
         (process => process.Checks is null || process.Writes is null, "{0}: checks and writes must not be null."),
+        (process => process.Trace is { } trace && (trace.CountErrorId == 0 || trace.StepErrorId == 0 || trace.CycleErrorId == 0),
+            "{0}: trace error IDs must be nonzero."),
     ];
 }
 
@@ -573,7 +577,8 @@ internal static class ServiceBehaviorLoader
                 process.Time!,
                 process.Cycle is null ? null : BuildCycle(process.Cycle, param, max, $"{where}.cycle"),
                 process.Checks!.Select((check, index) => BuildCheck(check!, param, max, $"{where}.checks[{index + 1}]")).ToList(),
-                process.Writes!.Select((write, index) => BuildProcessWrite(write!, param, max, $"{where}.writes[{index + 1}]")).ToList());
+                process.Writes!.Select((write, index) => BuildProcessWrite(write!, param, max, $"{where}.writes[{index + 1}]")).ToList(),
+                process.Trace);
         }
 
         private ProcessCycle BuildCycle(CycleConfig cycle, string param, int max, string where)

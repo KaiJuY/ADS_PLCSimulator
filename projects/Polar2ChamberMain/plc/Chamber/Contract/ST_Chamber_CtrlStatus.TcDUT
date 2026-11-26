@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_CtrlStatus" Id="{26000000-0000-0000-0000-000000000078}">
+    <Declaration><![CDATA[TYPE ST_Chamber_CtrlStatus EXTENDS ST_Module_CtrlStatus_Base :
+STRUCT
+	// Caller 唯一寫入 ServiceCtrl 與 ServiceParam；Chamber Module 唯一寫入 ServiceStatus。
+	ServiceCtrl : ST_Chamber_ServiceCtrl;
+	ServiceParam : ST_Chamber_ServiceParam;
+	ServiceStatus : ST_Chamber_ServiceStatus;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

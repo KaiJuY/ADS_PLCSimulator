@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ServiceStatus" Id="{26000000-0000-0000-0000-000000000077}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ServiceStatus :
+STRUCT
+	Module : ST_Chamber_ModuleServiceStatus;
+	Arm : ARRAY[1..Param_Chamber.MaxArmCount] OF ST_Chamber_ArmServiceStatus;
+	Cup : ARRAY[1..Param_Chamber.MaxCupCount] OF ST_Chamber_CupServiceStatus;
+	Holder : ST_Chamber_HolderServiceStatus;
+	FixedNozzle : ARRAY[1..Param_Chamber.MaxFixedNozzleCount] OF ST_ServiceStatus;
+	OutsideRing : ST_Chamber_OutsideRingServiceStatus;
+	Exhaust : ST_Chamber_ExhaustServiceStatus;
+	SideVent : ARRAY[1..Param_Chamber.MaxSideVentCount] OF ST_Chamber_OpenCloseServiceStatus;
+	SideVentAll : ST_Chamber_OpenCloseServiceStatus;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

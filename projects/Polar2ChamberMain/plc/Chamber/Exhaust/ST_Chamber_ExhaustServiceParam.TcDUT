@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ExhaustServiceParam" Id="{26000000-0000-0000-0000-000000000073}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ExhaustServiceParam :
+STRUCT
+	Fan : ARRAY[1..Param_Chamber.MaxExhaustFanCount] OF ST_Chamber_ExhaustFanServiceParam;
+	Damper : ST_Chamber_ExhaustDamperServiceParam;
+	FanAll : ST_Chamber_ExhaustFanAllServiceParam;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

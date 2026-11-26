@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_HolderVacuumServiceStatus" Id="{a38c6023-4d11-457d-83fa-ba74eb3d19e1}">
+    <Declaration><![CDATA[TYPE ST_Chamber_HolderVacuumServiceStatus :
+STRUCT
+	On : ST_ServiceStatus;
+	Off : ST_ServiceStatus;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

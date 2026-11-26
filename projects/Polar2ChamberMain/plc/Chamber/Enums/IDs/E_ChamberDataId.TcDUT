@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="E_ChamberDataId" Id="{e8ffdf3a-c656-4b02-b48b-4ca56ea5f1aa}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE E_ChamberDataId :
+(
+	None := 0,
+	Arm1AlignTestEndPosition := 103201,
+	Arm1AlignTestEndCenterDifference := 103202,
+	Arm1AlignTestEndpointCount := 103203,
+	Arm2AlignTestEndPosition := 113201,
+	Arm2AlignTestEndCenterDifference := 113202,
+	Arm2AlignTestEndpointCount := 113203,
+	Arm3AlignTestEndPosition := 123201,
+	Arm3AlignTestEndCenterDifference := 123202,
+	Arm3AlignTestEndpointCount := 123203,
+	Arm4AlignTestEndPosition := 133201,
+	Arm4AlignTestEndCenterDifference := 133202,
+	Arm4AlignTestEndpointCount := 133203
+) UDINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

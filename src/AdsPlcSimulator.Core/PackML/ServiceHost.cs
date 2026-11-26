@@ -308,7 +308,7 @@ public sealed partial class ServiceHost
         bool moduleInExecute = module.Machine.State == PackMLState.Execute;
 
         foreach (ServiceUnit service in module.BoundServices)
-            ScanService(image, module, service, module.ReadServiceInput(service), module.ReadServiceAlive(service, moduleInExecute), moduleInput, moduleInExecute, now);
+            ScanService(image, module, service, module.ReadServiceInput(service), module.ReadServiceAlive(service, moduleInExecute), moduleInput, moduleInExecute, now, utc);
 
         UpdateModuleResponse(module, moduleInput.PackML);
         module.Status.Write(image, module.Machine);
@@ -334,7 +334,7 @@ public sealed partial class ServiceHost
             module.Status.ResponseId = module.ReadModuleInput().RequestId;
     }
 
-    private void ScanService(ProcessImage image, ModuleUnit owner, ServiceUnit service, RawInput client, AliveInput alive, RawInput module, bool moduleInExecute, TimeSpan now)
+    private void ScanService(ProcessImage image, ModuleUnit owner, ServiceUnit service, RawInput client, AliveInput alive, RawInput module, bool moduleInExecute, TimeSpan now, string utc)
     {
         (long requestId, PackMLInput effective) = moduleInExecute
             ? (client.RequestId, ApplyBlocking(service, client.PackML))
@@ -348,9 +348,16 @@ public sealed partial class ServiceHost
 
         PackMLState before = service.Machine.State;
         bool modeRequestHigh = effective.ModeRequest;
-        service.Machine.Scan(effective, state => IsServiceActingStateDone(service, state, image, modeRequestHigh, now));
+        service.Machine.Scan(effective, state => IsServiceActingStateDone(service, state, image, modeRequestHigh, now, utc));
         service.LastState = service.Machine.State;
         CrossExecuteBoundary(owner, service, image, now, modeRequestHigh, before);
+        if (before != service.LastState && service.Process is { } run)
+        {
+            if (service.LastState == PackMLState.Stopped)
+                run.FinishTrace(image, utc, StepEndReason.TerminatedByServiceStop);
+            else if (service.LastState == PackMLState.Aborted)
+                run.FinishTrace(image, utc, StepEndReason.TerminatedByServiceAbort);
+        }
         service.OnScanned(before, alive, _alive, now);
         if (PassedThroughClearingThisScan(before, service.Machine))
             service.ClearErrors(image);
@@ -407,7 +414,7 @@ public sealed partial class ServiceHost
         };
     }
 
-    private bool IsServiceActingStateDone(ServiceUnit service, PackMLState state, ProcessImage image, bool modeRequestHigh, TimeSpan now)
+    private bool IsServiceActingStateDone(ServiceUnit service, PackMLState state, ProcessImage image, bool modeRequestHigh, TimeSpan now, string utc)
     {
         if (state == PackMLState.Starting)
             return IsStartingDone(service, image, modeRequestHigh);
@@ -418,7 +425,7 @@ public sealed partial class ServiceHost
         if (service.IsOverridden(_overrideToken))
             return service.TakeCompletion();
 
-        bool done = IsExecuteDone(service, image, now);
+        bool done = IsExecuteDone(service, image, now, utc);
         if (!done)
             return false;
 
@@ -427,12 +434,12 @@ public sealed partial class ServiceHost
         return true;
     }
 
-    private bool IsExecuteDone(ServiceUnit service, ProcessImage image, TimeSpan now)
+    private bool IsExecuteDone(ServiceUnit service, ProcessImage image, TimeSpan now, string utc)
     {
         if (service.ConfigParams is not null)
             return true;
         if (service.Process is not null)
-            return service.Process.Advance(image, now);
+            return service.Process.Advance(image, now, utc);
         return IsNaturalDelayElapsed(service, now);
     }
 
@@ -451,17 +458,18 @@ public sealed partial class ServiceHost
 
     private bool IsStartingDone(ServiceUnit service, ProcessImage image, bool modeRequestHigh)
     {
-        if (service.ConfigParams is null)
+        bool prepareTrace = service.Rules.RecordsTrace && _overrideToken(service.CtrlPath) is null;
+        if (service.ConfigParams is null && !prepareTrace)
             return true;
 
         if (!service.StartingChecked)
         {
             service.StartingChecked = true;
-            ConfigParamCheck check = service.ConfigParams.ValidateAndStage(image);
+            EntryCheck check = PrepareStarting(service, image);
             if (check.Passed)
                 return true;
 
-            AddFrameworkError(service, image, check.MainErrorId, check.ParamId, check.Message);
+            AddFrameworkError(service, image, check.MainErrorId, check.SourceErrorId, check.Message);
             service.StartingAbortPending = true;
         }
 
@@ -469,6 +477,18 @@ public sealed partial class ServiceHost
             // Stryker disable once Boolean: Abort is queued and runs at the start of the next scan, which leaves Starting before this method is asked again; ResetStarting then clears the flag
             service.StartingAbortPending = false;
         return false;
+    }
+
+    private static EntryCheck PrepareStarting(ServiceUnit service, ProcessImage image)
+    {
+        if (service.ConfigParams is { } config)
+        {
+            ConfigParamCheck configured = config.ValidateAndStage(image);
+            return configured.Passed ? EntryCheck.Pass : new EntryCheck(configured.MainErrorId, configured.ParamId, configured.Message);
+        }
+
+        (EntryCheck check, service.Process) = service.Rules.PrepareProcess(image);
+        return check;
     }
 
     private void EnterExecute(ModuleUnit owner, ServiceUnit service, ProcessImage image, TimeSpan now, bool modeRequestHigh)
@@ -488,6 +508,8 @@ public sealed partial class ServiceHost
         }
 
         service.BeginExecuteEntry();
+        if (!service.Rules.RecordsTrace || token is not null)
+            service.Process = null;
         EntryCheck check = CheckEntry(owner, service, token is not null, image, out bool dryRun);
         if (!check.Passed)
         {
@@ -517,7 +539,9 @@ public sealed partial class ServiceHost
     {
         service.EntryDuration = service.Rules.ReadDuration(image);
         service.Rules.WriteOnEnter(image, dryRun);
-        if (service.ConfigParams is null)
+        if (service.Rules.RecordsTrace)
+            service.Process?.BeginTrace(image, dryRun);
+        else if (service.ConfigParams is null)
             service.Process = service.Rules.StartProcess(image, now, dryRun);
         service.Rules.Simulate(SimMoment.Enter, image, dryRun, NaturalRunLengthMs(service), _simulation);
     }

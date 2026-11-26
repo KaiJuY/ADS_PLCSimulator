@@ -1,0 +1,168 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="E_ChamberErrorId" Id="{93fe6523-a049-47a4-a37d-1cc8da91bde6}">
+    <Declaration><![CDATA[(*
+	E_ChamberErrorId 編號區段表：
+	- 1～131：既有 Service／Module 連號，依序往上加，不重新編號。
+	- 200～299：設備類 Service 的跨動作錯誤（Hold／Suspend 中斷等）；205 = DamperMotionInterrupted，
+	  200～204、206～299 保留給其他設備 branch。
+	- BaseUnit 錯誤不在本 enum：各自的 E_*ErrorId 使用 74xx（Valve）、75xx（Cylinder）、76xx（Nozzle Supply）、77xx（Damper）十進位區段，
+	  並避開 Framework 的 1001～1010、1101、2001～2004、71xx～73xx、8001～8003。
+	數值為公開契約，發布後不得改號；區段表有異動時同步更新本註解。
+*)
+{attribute 'qualified_only'}
+{attribute 'to_string'}
+TYPE E_ChamberErrorId :
+(
+	None := 0,
+	SetModeInvalidTarget := 1,
+	SetModeBlockedByServiceState := 2,
+	SetModeInterlockUnavailable := 3,
+	
+	AxisUnavailable := 6,
+	AxisResourceUnavailable := 7,
+	AxisCommandRejected := 8,
+	AxisCommandFailed := 9,
+	AxisTimeout := 10,
+	AxisStopFailed := 11,
+	AxisInvalidConfig := 12,
+	
+	ArmRotateTargetPositionInvalid := 13,
+
+	ArmNozzleDependencyUnavailable := 14,
+	ArmNozzleResourceUnavailable := 15,
+	ArmNozzleChemicalSupplyParamInvalid := 16,
+	ArmNozzleChemicalSupplyCommandRejected := 17,
+	ArmNozzleChemicalSupplyCommandFailed := 18,
+	ArmNozzleChemicalSupplyNozzleTimeout := 19,
+	ArmNozzleChemicalSupplyFlowTimeout := 20,
+	ArmNozzleChemicalSupplyReturnToCirculationFailed := 21,
+	ArmNozzleChemicalSupplyCleanupFailed := 22,
+	ArmNozzleChemicalSupplyCleanupTimeout := 23,
+	ArmNozzleChemicalCirculateCommandRejected := 24,
+	ArmNozzleChemicalCirculateCommandFailed := 25,
+	ArmNozzleChemicalCirculateTimeout := 26,
+	ArmNozzleChemicalCirculateCleanupFailed := 27,
+	ArmNozzleChemicalCirculateCleanupTimeout := 28,
+	ArmNozzleTemperatureFlowNotEstablished := 29,
+	ArmNozzleTemperatureCommandRejected := 30,
+	ArmNozzleTemperatureCommandFailed := 31,
+	ArmNozzleTemperatureOutOfRange := 32,
+	ArmNozzleTemperatureFlowLost := 33,
+	ArmNozzleTemperatureCleanupFailed := 34,
+	ArmNozzleTemperatureCleanupTimeout := 35,
+
+	NozzlePortDependencyUnavailable := 36,
+	NozzlePortResourceUnavailable := 37,
+	NozzlePortInvalidDrainChannel := 38,
+	NozzlePortInvalidDrainTimeout := 39,
+	NozzlePortCommandRejected := 40,
+	NozzlePortCommandFailed := 41,
+	NozzlePortCleanupFailed := 42,
+	NozzlePortDrainTimeout := 43,
+
+	CylinderUnavailable := 44,
+	CylinderResourceUnavailable := 45,
+	CylinderCommandRejected := 46,
+	CylinderCommandFailed := 47,
+	CylinderTimeout := 48,
+	CylinderCleanupFailed := 49,
+	CylinderCleanupTimeout := 50,
+	CylinderInvalidConfig := 51,
+
+	DamperUnavailable := 52,
+	DamperResourceUnavailable := 53,
+	DamperInvalidConfig := 54,
+	DamperCommandRejected := 55,
+	DamperCommandFailed := 56,
+	DamperTimeout := 57,
+	DamperCleanupFailed := 58,
+	DamperCleanupTimeout := 59,
+
+	HeaterUnavailable := 60,
+	HeaterResourceUnavailable := 61,
+	HeaterInvalidConfig := 62,
+	HeaterCommandRejected := 63,
+	HeaterCommandFailed := 64,
+	HeaterTimeout := 65,
+	HeaterCleanupFailed := 66,
+	HeaterCleanupTimeout := 67,
+
+	ValveUnavailable := 68,
+	ValveResourceUnavailable := 69,
+	ValveInvalidConfig := 70,
+	ValveCommandRejected := 71,
+	ValveCommandFailed := 72,
+	ValveTimeout := 73,
+	ValveCleanupFailed := 74,
+	ValveCleanupTimeout := 75,
+
+	VacuumUnavailable := 76,
+	VacuumResourceUnavailable := 77,
+	VacuumInvalidConfig := 78,
+	VacuumCommandRejected := 79,
+	VacuumCommandFailed := 80,
+	VacuumTimeout := 81,
+	VacuumCleanupFailed := 82,
+	VacuumCleanupTimeout := 83,
+
+	NozzleSupplyDependencyUnavailable := 84,
+	NozzleSupplyResourceUnavailable := 85,
+	NozzleSupplyInvalidConfig := 86,
+	NozzleSupplyCommandRejected := 87,
+	NozzleSupplyCommandFailed := 88,
+	NozzleSupplyOutletTimeout := 89,
+	NozzleSupplyFlowTimeout := 90,
+	NozzleSupplyReturnToCirculationFailed := 91,
+	NozzleSupplyCleanupFailed := 92,
+	NozzleSupplyCleanupTimeout := 93,
+
+	MotorOperationDependencyUnavailable := 94,
+	MotorOperationResourceUnavailable := 95,
+	MotorOperationInvalidConfig := 96,
+	MotorOperationCommandRejected := 97,
+	MotorOperationCommandFailed := 98,
+	MotorOperationTimeout := 99,
+	MotorOperationCleanupFailed := 100,
+	MotorOperationCleanupTimeout := 101,
+
+	FlowControllerUnavailable := 102,
+	FlowControllerResourceUnavailable := 103,
+	FlowControllerInvalidConfig := 104,
+	FlowControllerCommandRejected := 105,
+	FlowControllerCommandFailed := 106,
+	FlowControllerTimeout := 107,
+	FlowControllerCleanupFailed := 108,
+	FlowControllerCleanupTimeout := 109,
+	NozzleFlowOutOfTolerance := 110,
+	ArmNozzleCleanInvalidConfig := 111,
+	ArmRotateNozzlePortNotReached := 112,
+	ArmRotateNozzlePortPositionLost := 113,
+	ArmNozzleCleanTimeout := 114,
+	ArmNozzlePreflushDisabled := 115,
+	ArmNozzlePreflushInvalidConfig := 116,
+	ArmNozzlePreflushTimeout := 117,
+	InitialInvalidMode := 118,
+	InitialInvalidParam := 119,
+	InitialInvalidConfig := 120,
+	InitialPanelDetected := 121,
+	InitialTimeout := 122,
+	InitialBlockedByServiceState := 123,
+	HolderRotateSpeedOutOfTolerance := 124,
+	ArmTestInvalidParam := 125,
+	ArmTestInvalidConfig := 126,
+	ArmAlignTestInvalidMode := 127,
+	ArmAlignTestInvalidParam := 128,
+	ArmAlignTestInvalidConfig := 129,
+	ArmAlignTestDataPublicationFailed := 130,
+	LiftOprInvalidMode := 131,
+
+	// 設備類 Service 區段（200～299）。
+	// Damper Service 的切換尚未完成就被 Hold／Suspend 撤回（BaseUnit 輸出凍結、推定位置 Unknown）；
+	// Unhold／Unsuspend 不自動續行，以此 Error 走 Abort，由上位重下。
+	DamperMotionInterrupted := 205
+)UDINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

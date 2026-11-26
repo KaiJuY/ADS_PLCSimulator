@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_CupLiftServiceParam" Id="{26000000-0000-0000-0000-000000000049}">
+    <Declaration><![CDATA[TYPE ST_Chamber_CupLiftServiceParam :
+STRUCT
+	JogPositive : ST_EmptyServiceParam;
+	JogNegative : ST_EmptyServiceParam;
+	IncrementalJog : ST_Chamber_LinearPositionParam;
+	DecoupleStop : ST_EmptyServiceParam;
+	TopPosition : ST_EmptyServiceParam;
+	MiddlePosition : ST_EmptyServiceParam;
+	DownPosition : ST_EmptyServiceParam;
+	OPR : ST_EmptyServiceParam;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

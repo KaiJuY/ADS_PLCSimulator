@@ -55,6 +55,12 @@ public sealed class ProcessImage
 
     public object ReadValue(SymbolRef symbol) => ValueCodec.Decode(symbol.Type, Read(symbol.Offset, symbol.Size));
 
+    internal T ReadConsistently<T>(Func<T> read)
+    {
+        lock (_lock)
+            return read();
+    }
+
     public void Write(int offset, ReadOnlySpan<byte> data, WriteSource source)
     {
         CheckRange(offset, data.Length);

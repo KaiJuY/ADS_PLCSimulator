@@ -1,0 +1,202 @@
+{
+  "nodes": [
+    {
+      "id": "trigger",
+      "type": "trigger.onServiceExecute",
+      "x": 40,
+      "y": 60,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.SetMode"
+      }
+    },
+    {
+      "id": "read",
+      "type": "data.readSymbol",
+      "x": 40,
+      "y": 300,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ServiceParam.Module.SetMode.TargetMode"
+      }
+    },
+    {
+      "id": "atLeast1",
+      "type": "logic.compare",
+      "x": 360,
+      "y": 300,
+      "params": {
+        "operator": ">=",
+        "b": "1"
+      }
+    },
+    {
+      "id": "atMost2",
+      "type": "logic.compare",
+      "x": 360,
+      "y": 420,
+      "params": {
+        "operator": "<=",
+        "b": "2"
+      }
+    },
+    {
+      "id": "atLeast1Branch",
+      "type": "flow.branch",
+      "x": 360,
+      "y": 60,
+      "params": {}
+    },
+    {
+      "id": "atMost2Branch",
+      "type": "flow.branch",
+      "x": 520,
+      "y": 60,
+      "params": {}
+    },
+    {
+      "id": "toSvid",
+      "type": "math.arithmetic",
+      "x": 680,
+      "y": 180,
+      "params": {
+        "operator": "-",
+        "a": "2"
+      }
+    },
+    {
+      "id": "write",
+      "type": "action.writeSymbol",
+      "x": 680,
+      "y": 60,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ModuleVariableList[1].Value"
+      }
+    },
+    {
+      "id": "complete",
+      "type": "action.completeService",
+      "x": 960,
+      "y": 60,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.SetMode"
+      }
+    },
+    {
+      "id": "addError",
+      "type": "action.addServiceError",
+      "x": 680,
+      "y": 300,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.SetMode",
+        "mainErrorId": "1",
+        "message": "TargetMode must be 1 (Manual) or 2 (Disable)."
+      }
+    },
+    {
+      "id": "abort",
+      "type": "action.abortService",
+      "x": 960,
+      "y": 300,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.SetMode"
+      }
+    }
+  ],
+  "links": [
+    {
+      "fromNode": "trigger",
+      "fromPort": "then",
+      "toNode": "atLeast1Branch",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "read",
+      "fromPort": "value",
+      "toNode": "atLeast1",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "atLeast1",
+      "fromPort": "result",
+      "toNode": "atLeast1Branch",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "atLeast1Branch",
+      "fromPort": "true",
+      "toNode": "atMost2Branch",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "read",
+      "fromPort": "value",
+      "toNode": "atMost2",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "atMost2",
+      "fromPort": "result",
+      "toNode": "atMost2Branch",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "atMost2Branch",
+      "fromPort": "true",
+      "toNode": "complete",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "read",
+      "fromPort": "value",
+      "toNode": "toSvid",
+      "toPort": "b"
+    },
+    {
+      "fromNode": "toSvid",
+      "fromPort": "result",
+      "toNode": "write",
+      "toPort": "value"
+    },
+    {
+      "fromNode": "complete",
+      "fromPort": "then",
+      "toNode": "write",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "atLeast1Branch",
+      "fromPort": "false",
+      "toNode": "addError",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "atMost2Branch",
+      "fromPort": "false",
+      "toNode": "addError",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "read",
+      "fromPort": "value",
+      "toNode": "addError",
+      "toPort": "sourceErrorId"
+    },
+    {
+      "fromNode": "addError",
+      "fromPort": "then",
+      "toNode": "abort",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "complete",
+      "toPort": "generation"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "abort",
+      "toPort": "generation"
+    }
+  ]
+}

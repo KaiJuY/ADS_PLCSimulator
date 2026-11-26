@@ -18,6 +18,9 @@ public sealed class ModuleAlarmManager
     private uint _ackResponseId;
     private bool _ackAccepted;
     private AlarmAckError _ackError;
+    private bool _previousResetRequest;
+    private uint _lastResetRequestId;
+    private AlarmResetReply _reset;
     private ushort _configuredLatchedCount;
     private ushort _serviceLatchedCount;
     private ushort _hookLatchedCount;
@@ -34,7 +37,7 @@ public sealed class ModuleAlarmManager
     public AlarmStatus Status => new(
         _ackResponseId, _ackAccepted, _ackError,
         _configuredLatchedCount, _serviceLatchedCount, _overflow,
-        _hookLatchedCount, _duplicateId);
+        _hookLatchedCount, _duplicateId) { Reset = _reset };
 
     /// <summary>A changed ModuleId clears all three sources and the Ack memory.</summary>
     public void BeginCycle(uint moduleId)
@@ -45,6 +48,9 @@ public sealed class ModuleAlarmManager
             ClearAll(_service);
             ClearAll(_hook);
             ResetAcknowledgement();
+            _previousResetRequest = false;
+            _lastResetRequestId = 0;
+            _reset = default;
             _moduleId = moduleId;
         }
 
@@ -83,6 +89,60 @@ public sealed class ModuleAlarmManager
         _ackError = RunRequest(request);
         _ackAccepted = _ackError == AlarmAckError.None;
     }
+
+    public void ProcessReset(AlarmResetRequest request)
+    {
+        bool risingEdge = request.ChangeRequest && !_previousResetRequest;
+        _previousResetRequest = request.ChangeRequest;
+        if (!request.ChangeRequest)
+            _reset = new AlarmResetReply(_reset.ResponseId, false, AlarmResetError.None, 0);
+        if (!risingEdge)
+            return;
+
+        AlarmResetError error = RunReset(request, out ushort cleared);
+        _reset = new AlarmResetReply(request.RequestId, error == AlarmResetError.None, error, cleared);
+    }
+
+    private AlarmResetError RunReset(AlarmResetRequest request, out ushort cleared)
+    {
+        cleared = 0;
+        if (request.RequestId == 0)
+            return AlarmResetError.InvalidRequestId;
+        if (request.RequestId == _lastResetRequestId)
+            return AlarmResetError.DuplicateRequest;
+
+        _lastResetRequestId = request.RequestId;
+        switch (request.Command)
+        {
+            case (long)AlarmResetCommand.ResetOne:
+                Lifecycle? found = Find(request.ServiceId == 0 ? _hook : _service,
+                    alarm => alarm.MainErrorId == request.MainErrorId && alarm.ServiceId == request.ServiceId);
+                if (found is null)
+                    return AlarmResetError.AlarmNotFound;
+                if (!IsResettable(found))
+                    return AlarmResetError.NotResettable;
+                found.Clear();
+                cleared = 1;
+                return AlarmResetError.None;
+
+            case (long)AlarmResetCommand.ResetAll:
+                foreach (Lifecycle state in _service.Concat(_hook))
+                {
+                    if (IsResettable(state))
+                    {
+                        state.Clear();
+                        cleared++;
+                    }
+                }
+                return AlarmResetError.None;
+
+            default:
+                return AlarmResetError.InvalidCommand;
+        }
+    }
+
+    private static bool IsResettable(Lifecycle state) => state.Latched
+        && state.Alarm is { Severity: AlarmSeverity.ManualResetAlarm, Acknowledged: true, Active: false };
 
     /// <param name="index">1..30, the position in the module's alarmList (1-based).</param>
     public void UpdateConfiguredAlarm(int index, bool sampleValid, bool conditionMet, ExtAlarm snapshot, string utcDateTime)
@@ -305,7 +365,7 @@ public sealed class ModuleAlarmManager
     private static void Acknowledge(Lifecycle state)
     {
         state.Alarm = state.Alarm! with { Acknowledged = true };
-        if (!state.Alarm.Active)
+        if (state.Alarm.Severity != AlarmSeverity.ManualResetAlarm && !state.Alarm.Active)
             state.Clear();
     }
 
@@ -319,7 +379,7 @@ public sealed class ModuleAlarmManager
             if (!state.Seen)
                 state.Alarm = state.Alarm! with { Active = false };
 
-            if (!state.Alarm!.Active && state.Alarm.Acknowledged)
+            if (state.Alarm is { Active: false, Acknowledged: true } && state.Alarm.Severity != AlarmSeverity.ManualResetAlarm)
                 state.Clear();
         }
     }

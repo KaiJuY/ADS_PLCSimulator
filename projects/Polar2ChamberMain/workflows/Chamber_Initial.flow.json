@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "id": "trigger",
+      "type": "trigger.onServiceExecute",
+      "x": 40,
+      "y": 60,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial"
+      }
+    },
+    {
+      "id": "readMode",
+      "type": "data.readSymbol",
+      "x": 40,
+      "y": 195,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ModuleVariableList[1].Value"
+      }
+    },
+    {
+      "id": "readTarget",
+      "type": "data.readSymbol",
+      "x": 40,
+      "y": 440,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ServiceParam.Module.Initial.SwitchModeAfterFinish"
+      }
+    },
+    {
+      "id": "manual",
+      "type": "flow.branch",
+      "x": 300,
+      "y": 60,
+      "params": {}
+    },
+    {
+      "id": "manualCheck",
+      "type": "logic.compare",
+      "x": 300,
+      "y": 195,
+      "params": {
+        "operator": "==",
+        "b": "1"
+      }
+    },
+    {
+      "id": "validTarget",
+      "type": "flow.branch",
+      "x": 560,
+      "y": 305,
+      "params": {}
+    },
+    {
+      "id": "validTargetCheck",
+      "type": "logic.compare",
+      "x": 560,
+      "y": 440,
+      "params": {
+        "operator": "<=",
+        "b": "2"
+      }
+    },
+    {
+      "id": "noChange",
+      "type": "flow.branch",
+      "x": 820,
+      "y": 550,
+      "params": {}
+    },
+    {
+      "id": "noChangeCheck",
+      "type": "logic.compare",
+      "x": 820,
+      "y": 685,
+      "params": {
+        "operator": "==",
+        "b": "0"
+      }
+    },
+    {
+      "id": "dryRun",
+      "type": "flow.branch",
+      "x": 1080,
+      "y": 795,
+      "params": {}
+    },
+    {
+      "id": "dryRunCheck",
+      "type": "logic.compare",
+      "x": 1080,
+      "y": 930,
+      "params": {
+        "operator": "==",
+        "b": "1"
+      }
+    },
+    {
+      "id": "manualError",
+      "type": "action.addServiceError",
+      "x": 560,
+      "y": 60,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial",
+        "mainErrorId": "118",
+        "message": "Module Initial is only accepted in Manual mode."
+      }
+    },
+    {
+      "id": "validTargetError",
+      "type": "action.addServiceError",
+      "x": 820,
+      "y": 305,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial",
+        "mainErrorId": "119",
+        "message": "Module Initial switch-mode parameter is invalid."
+      }
+    },
+    {
+      "id": "abort",
+      "type": "action.abortService",
+      "x": 1080,
+      "y": 60,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial"
+      }
+    },
+    {
+      "id": "keepManualDelay",
+      "type": "flow.delay",
+      "x": 1340,
+      "y": 550,
+      "params": {
+        "ms": "5000"
+      }
+    },
+    {
+      "id": "keepManualComplete",
+      "type": "action.completeService",
+      "x": 1600,
+      "y": 550,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial"
+      }
+    },
+    {
+      "id": "switchDryRunDelay",
+      "type": "flow.delay",
+      "x": 1340,
+      "y": 795,
+      "params": {
+        "ms": "5000"
+      }
+    },
+    {
+      "id": "switchDryRunComplete",
+      "type": "action.completeService",
+      "x": 1600,
+      "y": 795,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial"
+      }
+    },
+    {
+      "id": "switchDryRunWrite",
+      "type": "action.writeSymbol",
+      "x": 1860,
+      "y": 795,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ModuleVariableList[1].Value",
+        "value": "2"
+      }
+    },
+    {
+      "id": "switchAutoDelay",
+      "type": "flow.delay",
+      "x": 1340,
+      "y": 1040,
+      "params": {
+        "ms": "5000"
+      }
+    },
+    {
+      "id": "switchAutoComplete",
+      "type": "action.completeService",
+      "x": 1600,
+      "y": 1040,
+      "params": {
+        "service": "GVL_Module.Chamber_Control[1].ServiceCtrl.Module.Initial"
+      }
+    },
+    {
+      "id": "switchAutoWrite",
+      "type": "action.writeSymbol",
+      "x": 1860,
+      "y": 1040,
+      "params": {
+        "symbol": "GVL_Module.Chamber_Control[1].ModuleVariableList[1].Value",
+        "value": "3"
+      }
+    }
+  ],
+  "links": [
+    {
+      "fromNode": "readMode",
+      "fromPort": "value",
+      "toNode": "manualCheck",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "manualCheck",
+      "fromPort": "result",
+      "toNode": "manual",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "readTarget",
+      "fromPort": "value",
+      "toNode": "validTargetCheck",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "validTargetCheck",
+      "fromPort": "result",
+      "toNode": "validTarget",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "readTarget",
+      "fromPort": "value",
+      "toNode": "noChangeCheck",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "noChangeCheck",
+      "fromPort": "result",
+      "toNode": "noChange",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "readTarget",
+      "fromPort": "value",
+      "toNode": "dryRunCheck",
+      "toPort": "a"
+    },
+    {
+      "fromNode": "dryRunCheck",
+      "fromPort": "result",
+      "toNode": "dryRun",
+      "toPort": "condition"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "then",
+      "toNode": "manual",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "manual",
+      "fromPort": "true",
+      "toNode": "validTarget",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "validTarget",
+      "fromPort": "true",
+      "toNode": "noChange",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "noChange",
+      "fromPort": "false",
+      "toNode": "dryRun",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "manual",
+      "fromPort": "false",
+      "toNode": "manualError",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "readMode",
+      "fromPort": "value",
+      "toNode": "manualError",
+      "toPort": "sourceErrorId"
+    },
+    {
+      "fromNode": "manualError",
+      "fromPort": "then",
+      "toNode": "abort",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "validTarget",
+      "fromPort": "false",
+      "toNode": "validTargetError",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "readTarget",
+      "fromPort": "value",
+      "toNode": "validTargetError",
+      "toPort": "sourceErrorId"
+    },
+    {
+      "fromNode": "validTargetError",
+      "fromPort": "then",
+      "toNode": "abort",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "abort",
+      "toPort": "generation"
+    },
+    {
+      "fromNode": "noChange",
+      "fromPort": "true",
+      "toNode": "keepManualDelay",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "keepManualDelay",
+      "fromPort": "then",
+      "toNode": "keepManualComplete",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "keepManualComplete",
+      "toPort": "generation"
+    },
+    {
+      "fromNode": "dryRun",
+      "fromPort": "true",
+      "toNode": "switchDryRunDelay",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "switchDryRunDelay",
+      "fromPort": "then",
+      "toNode": "switchDryRunComplete",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "switchDryRunComplete",
+      "toPort": "generation"
+    },
+    {
+      "fromNode": "switchDryRunComplete",
+      "fromPort": "then",
+      "toNode": "switchDryRunWrite",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "dryRun",
+      "fromPort": "false",
+      "toNode": "switchAutoDelay",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "switchAutoDelay",
+      "fromPort": "then",
+      "toNode": "switchAutoComplete",
+      "toPort": "exec"
+    },
+    {
+      "fromNode": "trigger",
+      "fromPort": "generation",
+      "toNode": "switchAutoComplete",
+      "toPort": "generation"
+    },
+    {
+      "fromNode": "switchAutoComplete",
+      "fromPort": "then",
+      "toNode": "switchAutoWrite",
+      "toPort": "exec"
+    }
+  ]
+}

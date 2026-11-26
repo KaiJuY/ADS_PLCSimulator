@@ -104,6 +104,10 @@ internal sealed class ModuleAlarmBlock
     ];
 
     private static readonly string[] AckNames = ["RequestId", "Command", "MainErrorId", "ServiceId", "bChangeRequest"];
+    private static readonly string[] ResetNames = ["RequestId", "Command", "MainErrorId", "ServiceId", "ChangeRequest"];
+    private static readonly string[] ResetReplyNames = ["ResetResponseId", "ResetAccepted", "ResetError", "ResetClearedCount"];
+
+    private sealed record ResetLayout(int Offset, int Size, Slot[] Request, Slot[] Reply);
 
     private readonly ExtAlarmCodec _codec;
     private readonly int _listOffset;
@@ -113,6 +117,7 @@ internal sealed class ModuleAlarmBlock
     private readonly Slot[] _ackSlots;
     private readonly int _ackOffset;
     private readonly int _ackSize;
+    private readonly ResetLayout? _reset;
     private readonly int _moduleIdOffset;
     private readonly PlcType _moduleIdType;
     private ExtAlarm?[] _lastList;
@@ -122,7 +127,7 @@ internal sealed class ModuleAlarmBlock
         ExtAlarmCodec codec, int listOffset, int listCapacity,
         Slot[] statusSlots, int statusOffset, int statusSize,
         Slot[] ackSlots, int ackOffset, int ackSize,
-        int moduleIdOffset, PlcType moduleIdType)
+        int moduleIdOffset, PlcType moduleIdType, ResetLayout? reset)
     {
         _codec = codec;
         _listOffset = listOffset;
@@ -133,6 +138,7 @@ internal sealed class ModuleAlarmBlock
         _ackSlots = ackSlots;
         _ackOffset = ackOffset;
         _ackSize = ackSize;
+        _reset = reset;
         _moduleIdOffset = moduleIdOffset;
         _moduleIdType = moduleIdType;
         _lastList = new ExtAlarm?[listCapacity];
@@ -157,6 +163,15 @@ internal sealed class ModuleAlarmBlock
         if (!AllFound(list, ctrl, status, ack, alarm, moduleId, codec, statusSlots, ackSlots) || !moduleId!.Type.IsScalar)
             return null;
 
+        // Older module contracts only expose acknowledgement.
+        StructMember? reset = Child(ctrl, "AlarmResetRequest");
+        ResetLayout? resetLayout = null;
+        if (reset is not null && AlarmLayout.Locate(reset.Type, ResetNames) is { } requestSlots
+            && AlarmLayout.Locate(alarm!.Type, ResetReplyNames) is { } replySlots)
+        {
+            resetLayout = new ResetLayout(module.Offset + ctrl!.Offset + reset.Offset, reset.Type.Size, requestSlots, replySlots);
+        }
+
         return new ModuleAlarmBlock(
             codec!,
             module.Offset + list!.Value.Member.Offset,
@@ -168,7 +183,7 @@ internal sealed class ModuleAlarmBlock
             module.Offset + ctrl!.Offset + ack!.Offset,
             ack.Type.Size,
             module.Offset + status.Offset + moduleId.Offset,
-            moduleId.Type);
+            moduleId.Type, resetLayout);
     }
 
     // Stryker disable once Conditional: ModuleUnit.Create requires ModuleCtrl and ModuleStatus before it calls TryCreate, so parent is never null
@@ -186,6 +201,21 @@ internal sealed class ModuleAlarmBlock
             (uint)PlcValue.ToInt64(_ackSlots[2].Read(block)),
             (uint)PlcValue.ToInt64(_ackSlots[3].Read(block)),
             PlcValue.ToBoolean(_ackSlots[4].Read(block)));
+    }
+
+    public AlarmResetRequest ReadResetRequest(ProcessImage image)
+    {
+        if (_reset is null)
+            return default;
+
+        byte[] block = image.Read(_reset.Offset, _reset.Size);
+        Slot[] slots = _reset.Request;
+        return new AlarmResetRequest(
+            (uint)PlcValue.ToInt64(slots[0].Read(block)),
+            PlcValue.ToInt64(slots[1].Read(block)),
+            (uint)PlcValue.ToInt64(slots[2].Read(block)),
+            (uint)PlcValue.ToInt64(slots[3].Read(block)),
+            PlcValue.ToBoolean(slots[4].Read(block)));
     }
 
     public uint ReadModuleId(ProcessImage image) =>
@@ -235,6 +265,13 @@ internal sealed class ModuleAlarmBlock
         _statusSlots[6].Write(block, (long)status.HookLatchedCount);
         // Stryker disable once Statement: the engine's hooks have unique MainErrorIds, so DuplicateId stays 0 and the zeroed block already holds it
         _statusSlots[7].Write(block, (long)status.DuplicateId);
+        if (_reset is not null)
+        {
+            _reset.Reply[0].Write(block, (long)status.Reset.ResponseId);
+            _reset.Reply[1].Write(block, status.Reset.Accepted);
+            _reset.Reply[2].Write(block, (long)status.Reset.Error);
+            _reset.Reply[3].Write(block, (long)status.Reset.ClearedCount);
+        }
         return block;
     }
 }

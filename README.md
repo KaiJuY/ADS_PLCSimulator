@@ -52,6 +52,8 @@ dotnet run --project src/AdsPlcSimulator.Host -- --Simulator:ProjectPath=../../p
 
 Polar2Chamber 的內容與維護方式見 [projects/Polar2Chamber/README.md](projects/Polar2Chamber/README.md)。
 
+要對接 ScienTech-Polar2 新版 `GVL_Module.Chamber_Control`，請在 Editor 選擇 `Polar2ChamberMain`，或透過命令列指定新版專案。啟動方式、PLC commit 與 ADS 路徑見 [Polar2ChamberMain](projects/Polar2ChamberMain/README.md)。
+
 ## 架構
 
 | 專案 | 責任 |

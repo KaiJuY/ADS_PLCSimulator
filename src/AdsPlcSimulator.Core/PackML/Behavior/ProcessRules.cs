@@ -19,10 +19,11 @@ internal sealed class ProcessRules
     private readonly ResolvedCycle? _cycle;
     private readonly List<ResolvedCheck> _checks;
     private readonly List<ResolvedWrite> _writes;
+    private readonly ProcessTrace? _trace;
 
     private ProcessRules(
         ProcessBehavior behavior, StepPath count, StepPath time, ResolvedCycle? cycle,
-        List<ResolvedCheck> checks, List<ResolvedWrite> writes)
+        List<ResolvedCheck> checks, List<ResolvedWrite> writes, ProcessTrace? trace)
     {
         _behavior = behavior;
         _count = count;
@@ -30,6 +31,7 @@ internal sealed class ProcessRules
         _cycle = cycle;
         _checks = checks;
         _writes = writes;
+        _trace = trace;
     }
 
     // ByStep index 0 = step 1; one entry when the path has no [i].
@@ -74,7 +76,7 @@ internal sealed class ProcessRules
     }
 
     /// <exception cref="ServiceHostException">A path does not resolve (same message as ModuleRules.Resolve).</exception>
-    public static ProcessRules Create(SymbolTable symbols, string modulePath, string paramPath, ProcessBehavior behavior)
+    public static ProcessRules Create(SymbolTable symbols, string modulePath, string paramPath, ProcessBehavior behavior, string? statusPath = null)
     {
         var resolver = new Resolver(symbols, modulePath, paramPath, behavior.MaxCount);
         ProcessCycle? cycle = behavior.Cycle;
@@ -84,8 +86,11 @@ internal sealed class ProcessRules
             resolver.Path(behavior.TimeField),
             cycle is null ? null : new ResolvedCycle(cycle, resolver.Path(cycle.ControlField), resolver.Path(cycle.CountField)),
             behavior.Checks.Select(check => ResolveCheck(resolver, check)).ToList(),
-            behavior.Writes.Select(write => ResolveWrite(resolver, write)).ToList());
+            behavior.Writes.Select(write => ResolveWrite(resolver, write)).ToList(),
+            behavior.Trace is null ? null : new ProcessTrace(symbols, $"{statusPath}.TimeCollection"));
     }
+
+    public bool RecordsTrace => _trace is not null;
 
     private static ResolvedCheck ResolveCheck(Resolver resolver, ProcessCheck check) =>
         new(
@@ -120,17 +125,25 @@ internal sealed class ProcessRules
     {
         long count = Int(image, _count, 1);
         if (count < 1 || count > _behavior.MaxCount)
-            return new EntryCheck(ServiceRules.ParamOutOfRangeId, unchecked((uint)count), $"{_behavior.CountField} out of range (1~{_behavior.MaxCount}).");
+            return new EntryCheck(_behavior.Trace?.CountErrorId ?? ServiceRules.ParamOutOfRangeId,
+                unchecked((uint)count), $"{_behavior.CountField} out of range (1~{_behavior.MaxCount}).");
 
+        // The traced PLC validates each cycle marker as it reads that step.
+        Stack<int>? tracedCycles = RecordsTrace && _cycle is not null ? new Stack<int>() : null;
         for (int step = 1; step <= count; step++)
         {
             foreach (ResolvedCheck check in _checks)
             {
                 EntryCheck result = CheckOne(check, image, step);
                 if (!result.Passed)
-                    return result;
+                    return _behavior.Trace is { } trace ? result with { MainErrorId = trace.StepErrorId, SourceErrorId = (uint)step } : result;
             }
+
+            if (tracedCycles is not null && !CheckCycleMarker(image, step, tracedCycles))
+                return PairingError(step, "End without Start");
         }
+        if (tracedCycles is not null)
+            return UnclosedCycle(tracedCycles);
         return CheckPairing(image, (int)count);
     }
 
@@ -147,7 +160,7 @@ internal sealed class ProcessRules
     }
 
     private static EntryCheck CheckGreater(double min, double value, string path) =>
-        value > min
+        double.IsFinite(value) && value > min
             ? EntryCheck.Pass
             : new EntryCheck(ServiceRules.ParamOutOfRangeId, ServiceRules.SourceErrorId(value), $"{path} must be greater than {ServiceRules.Text(min)}.");
 
@@ -178,19 +191,42 @@ internal sealed class ProcessRules
         var open = new Stack<int>();
         for (int step = 1; step <= count; step++)
         {
-            long control = Int(image, _cycle.Control, step);
-            if (control == _cycle.Cycle.StartValue)
-                open.Push(step);
-            else if (control == _cycle.Cycle.EndValue && !open.TryPop(out _))
+            if (!CheckCycleMarker(image, step, open))
                 return PairingError(step, "End without Start");
         }
-        return open.TryPeek(out int innermost) ? PairingError(innermost, "Start without End") : EntryCheck.Pass;
+        return UnclosedCycle(open);
     }
 
+    private bool CheckCycleMarker(ProcessImage image, int step, Stack<int> open)
+    {
+        ResolvedCycle cycle = _cycle!;
+        long control = Int(image, cycle.Control, step);
+        if (control == cycle.Cycle.StartValue)
+            open.Push(step);
+        return control != cycle.Cycle.EndValue || open.TryPop(out _);
+    }
+
+    private EntryCheck UnclosedCycle(Stack<int> open) =>
+        open.TryPeek(out int innermost) ? PairingError(innermost, "Start without End") : EntryCheck.Pass;
+
     private EntryCheck PairingError(int step, string problem) =>
-        new(ServiceRules.ParamOutOfRangeId, (uint)step, $"{StepText(_cycle!.Cycle.ControlField, step)} {problem}.");
+        new(_behavior.Trace?.CycleErrorId ?? ServiceRules.ParamOutOfRangeId, (uint)step, $"{StepText(_cycle!.Cycle.ControlField, step)} {problem}.");
 
     public ProcessRun Start(ProcessImage image, TimeSpan now, bool dryRun)
+    {
+        var run = new ProcessRun(this, CapturePlan(image), dryRun, now, _trace);
+        run.Begin(image);
+        return run;
+    }
+
+    public (EntryCheck Check, ProcessRun? Run) Prepare(ProcessImage image) =>
+        image.ReadConsistently<(EntryCheck, ProcessRun?)>(() =>
+        {
+            EntryCheck check = Check(image);
+            return (check, check.Passed ? new ProcessRun(this, CapturePlan(image), false, TimeSpan.Zero, _trace) : null);
+        });
+
+    private ProcessPlan CapturePlan(ProcessImage image)
     {
         int count = (int)Int(image, _count, 1);
         var plan = new ProcessPlan(count, new TimeSpan[count + 1], new CycleMark[count + 1], new long[count + 1]);
@@ -204,9 +240,7 @@ internal sealed class ProcessRules
             plan.CycleCounts[step] = Int(image, _cycle.Count, step);
         }
 
-        var run = new ProcessRun(this, plan, dryRun, now);
-        run.Begin(image);
-        return run;
+        return plan;
     }
 
     private static CycleMark MarkOf(ProcessCycle cycle, long control)
@@ -250,26 +284,38 @@ internal sealed class ProcessRun
 {
     private readonly ProcessRules _rules;
     private readonly ProcessPlan _plan;
-    private readonly bool _dryRun;
-    private readonly List<(int StartStep, long Remaining)> _cycles = [];
+    private bool _dryRun;
+    private readonly ProcessTrace? _trace;
+    private readonly List<(int StartStep, long Remaining, long Total)> _cycles = [];
     private readonly List<(SymbolRef Target, bool IsReal)> _written = [];
     private int _step = 1;
     private TimeSpan _stepStarted;
     private bool _finished;
+    private bool _traceStepActive;
 
-    internal ProcessRun(ProcessRules rules, ProcessPlan plan, bool dryRun, TimeSpan now)
+    internal ProcessRun(ProcessRules rules, ProcessPlan plan, bool dryRun, TimeSpan now, ProcessTrace? trace)
     {
         _rules = rules;
         _plan = plan;
         _dryRun = dryRun;
         _stepStarted = now;
+        _trace = trace;
     }
 
     internal void Begin(ProcessImage image) => EnterStep(image, true);
 
-    /// <summary>Moves past every step whose time has passed (several in one scan when they are short). True when the last step has ended; the non-Keep SVIDs of the last step are then written 0.</summary>
-    public bool Advance(ProcessImage image, TimeSpan now)
+    public void BeginTrace(ProcessImage image, bool dryRun)
     {
+        _dryRun = dryRun;
+        _trace!.Begin(image);
+    }
+
+    /// <summary>Moves past every step whose time has passed (several in one scan when they are short). True when the last step has ended; the non-Keep SVIDs of the last step are then written 0.</summary>
+    public bool Advance(ProcessImage image, TimeSpan now, string utc = "")
+    {
+        if (_trace is not null)
+            return AdvanceTraced(image, now, utc);
+
         while (!_finished && now - _stepStarted >= _plan.Times[_step])
         {
             _stepStarted += _plan.Times[_step];
@@ -278,13 +324,42 @@ internal sealed class ProcessRun
         return _finished;
     }
 
+    private bool AdvanceTraced(ProcessImage image, TimeSpan now, string utc)
+    {
+        if (_finished)
+            return true;
+
+        if (!_traceStepActive)
+        {
+            EnterStep(image, true);
+            string name = _cycles.Count == 0
+                ? $"Step {_step}"
+                : $"Step {_step} c{_cycles[^1].Total - _cycles[^1].Remaining + 1}/{_cycles[^1].Total}";
+            _trace!.StartStep(image, name, utc);
+            _stepStarted = now;
+            _traceStepActive = true;
+        }
+        else if (now - _stepStarted >= _plan.Times[_step])
+        {
+            _trace!.EndStep(image, utc, StepEndReason.ExplicitlyCompleted);
+            _traceStepActive = false;
+            ZeroWritten(image);
+            _step = NextStep();
+            _finished = _step > _plan.Count;
+        }
+        return false;
+    }
+
+    public void FinishTrace(ProcessImage image, string utc, StepEndReason reason) =>
+        _trace?.EndStep(image, utc, reason);
+
     /// <summary>Writes 0 to the non-Keep SVIDs of the current step (nothing after the run has finished).</summary>
     public void Leave(ProcessImage image) => ZeroWritten(image);
 
     /// <summary>Unhold or Unsuspend: the current step starts again at now and its SVIDs are written again.</summary>
     public void Resume(ProcessImage image, TimeSpan now)
     {
-        if (_finished)
+        if (_finished || _trace is not null)
             return;
 
         _stepStarted = now;
@@ -311,10 +386,10 @@ internal sealed class ProcessRun
         if (_plan.Marks[_step] != CycleMark.End || _cycles.Count == 0)
             return _step + 1;
 
-        (int startStep, long remaining) = _cycles[^1];
+        (int startStep, long remaining, long total) = _cycles[^1];
         if (remaining > 1)
         {
-            _cycles[^1] = (startStep, remaining - 1);
+            _cycles[^1] = (startStep, remaining - 1, total);
             return startStep;
         }
 
@@ -327,7 +402,7 @@ internal sealed class ProcessRun
         ZeroWritten(image);
         bool starts = _plan.Marks[_step] == CycleMark.Start && (_cycles.Count == 0 || _cycles[^1].StartStep != _step);
         if (openCycle && starts)
-            _cycles.Add((_step, _plan.CycleCounts[_step]));
+            _cycles.Add((_step, _plan.CycleCounts[_step], _plan.CycleCounts[_step]));
 
         _rules.WriteStep(image, _step, _dryRun, _written);
     }

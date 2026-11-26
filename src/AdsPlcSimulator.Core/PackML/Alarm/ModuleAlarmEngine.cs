@@ -59,6 +59,7 @@ internal sealed class ModuleAlarmEngine(
         // Stryker disable once Statement: Reset builds a new manager and ObserveHooks skips hooks owned by config, so no hook alarm with a configured MainErrorId is ever latched
         SuppressHooksOwnedByConfig();
         Acknowledge(block, image);
+        _manager.ProcessReset(block.ReadResetRequest(image));
         ObserveConfigured(image, moduleId, utc);
         ObserveHooks(utc);
         ObserveServices();
