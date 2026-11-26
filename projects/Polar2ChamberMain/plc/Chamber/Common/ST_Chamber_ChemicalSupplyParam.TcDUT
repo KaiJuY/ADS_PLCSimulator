@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ChemicalSupplyParam" Id="{26000000-0000-0000-0000-000000000012}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ChemicalSupplyParam :
+STRUCT
+	// 單位：LPM。Flow[1] 為液體／LFC，Flow[2] 為氣體／MFC；單流 Nozzle 使用 Flow[1]。
+	Flow : ARRAY[1..Param_Chamber.FlowParamPerNozzleCount] OF LREAL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

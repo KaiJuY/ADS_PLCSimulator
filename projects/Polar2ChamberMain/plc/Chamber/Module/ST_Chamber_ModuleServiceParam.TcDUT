@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ModuleServiceParam" Id="{26000000-0000-0000-0000-000000000034}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ModuleServiceParam :
+STRUCT
+	SetMode : ST_Chamber_SetModeParam;
+	Initial : ST_Chamber_InitialParam;
+	SingleProcess : ST_Chamber_SingleProcessParam;
+	EMGS : ST_EmptyServiceParam;
+	SetConfig : T_SetConfigParamList;
+	FlowCalibration : ST_Chamber_FlowCalibrationParam;
+	CupChamberClean : ST_Chamber_CupChamberCleanParam;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

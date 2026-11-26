@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="E_ChamberVariableId" Id="{c421a4b7-054e-4393-a037-aca089e88b25}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+TYPE E_ChamberVariableId :
+(
+	ModuleMode := 1,
+
+	Arm1LiftPosition := 101101467,
+	Arm1RotatePosition := 101101466,
+	Arm1LiftSpeed := 101101382,
+	Arm1RotateSpeed := 101101381,
+	Arm1Nozzle1Temperature := 101101011,
+	Arm1Nozzle2Temperature := 101101012,
+	Arm1Nozzle1Flow := 101101131,
+	Arm1Nozzle2Flow := 101101132,
+	Arm1Nozzle3Flow := 101101133,
+
+	Arm2LiftPosition := 101101472,
+	Arm2RotatePosition := 101101471,
+	Arm2LiftSpeed := 101101397,
+	Arm2RotateSpeed := 101101396,
+	Arm2Nozzle1Temperature := 101101026,
+	Arm2Nozzle2Temperature := 101101027,
+	Arm2Nozzle1Flow := 101101146,
+	Arm2Nozzle2Flow := 101101147,
+	Arm2Nozzle3Flow := 101101148,
+
+	Arm3LiftPosition := 101101477,
+	Arm3RotatePosition := 101101476,
+	Arm3LiftSpeed := 101101412,
+	Arm3RotateSpeed := 101101411,
+	Arm3Nozzle1Flow := 101101161,
+	Arm3Nozzle2FlowDICO2 := 101101162,
+	Arm3Nozzle2FlowN2 := 101101164,
+	Arm3Nozzle2PressureN2 := 101101281,
+
+	Arm4LiftPosition := 101101482,
+	Arm4RotatePosition := 101101481,
+	Arm4LiftSpeed := 101101427,
+	Arm4RotateSpeed := 101101426,
+	Arm4Nozzle1Flow := 101101176,
+	Arm4Nozzle1Pressure := 101101296,
+
+	Cup1MasterLiftPosition := 101101486,
+	Cup1SlaveLiftPosition := 101101489,
+	Cup2MasterLiftPosition := 101101491,
+	Cup2SlaveLiftPosition := 101101494,
+	Cup3MasterLiftPosition := 101101496,
+	Cup3SlaveLiftPosition := 101101499,
+	Cup4MasterLiftPosition := 101101501,
+	Cup4SlaveLiftPosition := 101101504,
+
+	HolderRotateSpeed := 3001,	// 編號待釐清
+	HolderVacuumPressure1 := 101101311,
+	HolderVacuumPressure2 := 101101312,
+
+	FixedNozzle1FlowPressure := 101101191,
+	FixedNozzle2FlowPressure := 101101201,
+	FixedNozzle3FlowPressure := 101101202,
+
+	ExhaustFan1Pressure := 101101326,
+	ExhaustFan2Pressure := 101101327,
+	ExhaustFan3Pressure := 101101328,
+	ExhaustFan4Pressure := 101101329,
+
+	FfuSpeed := 1234	// 編號待釐清
+) UDINT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

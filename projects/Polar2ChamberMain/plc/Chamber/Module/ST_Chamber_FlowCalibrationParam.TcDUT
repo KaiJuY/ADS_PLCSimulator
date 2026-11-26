@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_FlowCalibrationParam" Id="{26000000-0000-0000-0000-000000000023}">
+    <Declaration><![CDATA[TYPE ST_Chamber_FlowCalibrationParam :
+STRUCT
+	ArmIndex : UINT; // 1-based；有效上限為 Param_Chamber.MaxArmCount。
+	ArmNozzleIndex : UINT; // 1-based；有效上限為 Param_Chamber.MaxArmNozzleCount。
+	TestTime : TIME;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

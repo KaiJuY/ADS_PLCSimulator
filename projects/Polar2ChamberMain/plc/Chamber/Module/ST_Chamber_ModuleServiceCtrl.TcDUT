@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ModuleServiceCtrl" Id="{26000000-0000-0000-0000-000000000033}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ModuleServiceCtrl :
+STRUCT
+	SetMode : ST_ServiceCtrl;
+	Initial : ST_ServiceCtrl;
+	SingleProcess : ST_ServiceCtrl;
+	EMGS : ST_ServiceCtrl;
+	SetConfig : ST_ServiceCtrl;
+	FlowCalibration : ST_ServiceCtrl;
+	CupChamberClean : ST_ServiceCtrl;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

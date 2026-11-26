@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_NozzlePortServiceParam" Id="{26000000-0000-0000-0000-000000000043}">
+    <Declaration><![CDATA[TYPE ST_Chamber_NozzlePortServiceParam :
+STRUCT
+	Supply : ARRAY[1..Param_Chamber.MaxNozzlePortNozzleCount] OF ST_EmptyServiceParam;
+	DrainSelect : ST_Chamber_DrainSelectParam;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

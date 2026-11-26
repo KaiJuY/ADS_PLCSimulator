@@ -68,6 +68,8 @@ internal sealed record DescriptorConfig
 
     public string? DataType { get; init; }
 
+    public string? InitialValue { get; init; }
+
     public double? LowerLimit { get; init; }
 
     public double? UpperLimit { get; init; }
@@ -78,7 +80,6 @@ internal static class ModuleConfigPublisher
     public const string RelativePath = "config/module-config.json";
     internal const string ModulesRoot = "GVL_Module.Chamber_Control";
 
-    private const int SupportedSchemaVersion = 4;
     private const uint ReservedErrorIdStart = 0xFFFF0000;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -87,6 +88,8 @@ internal static class ModuleConfigPublisher
     {
         ["DINT"] = ("Integer_32bit", "0", (-2147483648d, 2147483647d)),
         ["REAL"] = ("Float_32bit", "0.0", (-3.402823466E38, 3.402823466E38)),
+        ["UINT"] = ("Unsigned_16bit", "0", (ushort.MinValue, ushort.MaxValue)),
+        ["LREAL"] = ("Float_64bit", "0.0", (double.MinValue, double.MaxValue)),
         ["BOOL"] = ("Boolean", "FALSE", null),
         ["STRING"] = ("String_80byte", "", null),
     };
@@ -116,8 +119,8 @@ internal static class ModuleConfigPublisher
 
         if (config is null)
             throw Fail(path, "the file is empty.");
-        if (config.SchemaVersion != SupportedSchemaVersion)
-            throw Fail(path, $"schemaVersion must be {SupportedSchemaVersion}, got {config.SchemaVersion}.");
+        if (config.SchemaVersion is not (4 or 5))
+            throw Fail(path, $"schemaVersion must be 4 or 5, got {config.SchemaVersion}.");
         if (config.Modules is null)
             throw Fail(path, "modules is missing or null.");
 
@@ -214,7 +217,7 @@ internal static class ModuleConfigPublisher
         {
             if (item is null)
                 throw Fail(path, $"slot {slot}: {listName} contains a null element.");
-            ValidateDescriptor(item, $"slot {slot} {listName}", path);
+            ValidateDescriptor(item, isConfigParam, $"slot {slot} {listName}", path);
             ValidateLimits(item, isConfigParam, $"slot {slot} {listName}", path);
             if (item.Id == 0)
                 throw Fail(path, $"slot {slot} {listName}: id of '{item.Name}' must not be 0.");
@@ -223,7 +226,7 @@ internal static class ModuleConfigPublisher
         }
     }
 
-    private static void ValidateDescriptor(DescriptorConfig item, string where, string path)
+    private static void ValidateDescriptor(DescriptorConfig item, bool isConfigParam, string where, string path)
     {
         if (item.Name is null || item.Unit is null || item.DataType is null)
             throw Fail(path, $"{where}: id {item.Id} needs name, unit and dataType.");
@@ -231,8 +234,8 @@ internal static class ModuleConfigPublisher
             throw Fail(path, $"{where}: id {item.Id} has an empty name.");
         if (!IsAscii(item.Name) || !IsAscii(item.Unit))
             throw Fail(path, $"{where}: name or unit of id {item.Id} contains non-ASCII characters.");
-        if (!DataTypes.ContainsKey(item.DataType))
-            throw Fail(path, $"{where}: dataType '{item.DataType}' of id {item.Id} is not one of DINT, REAL, BOOL, STRING.");
+        if (!DataTypes.ContainsKey(item.DataType) || (!isConfigParam && item.DataType is "UINT" or "LREAL"))
+            throw Fail(path, $"{where}: dataType '{item.DataType}' of id {item.Id} is not supported in this list.");
     }
 
     private static void ValidateLimits(DescriptorConfig item, bool isConfigParam, string where, string path)
@@ -360,7 +363,10 @@ internal static class ModuleConfigPublisher
             Add($"{itemPath}.Name", item.Name!);
             Add($"{itemPath}.DataType", enumMember);
             Add($"{itemPath}.Unit", item.Unit!);
-            Add($"{itemPath}.Value", initialValue);
+            string value = item.InitialValue ?? initialValue;
+            if (item.InitialValue is not null)
+                CheckLength($"{itemPath}.Value", value, "initial value");
+            Add($"{itemPath}.Value", value);
             if (!isConfigParam)
                 return;
 

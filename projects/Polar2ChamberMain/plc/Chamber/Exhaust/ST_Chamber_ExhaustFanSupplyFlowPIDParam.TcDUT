@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.18">
+  <DUT Name="ST_Chamber_ExhaustFanSupplyFlowPIDParam" Id="{d99dc6da-f082-4d49-8bc8-597a95b0568c}">
+    <Declaration><![CDATA[TYPE ST_Chamber_ExhaustFanSupplyFlowPIDParam :
+STRUCT
+	ControlMode : E_ChamberExhaustFanControlMode;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

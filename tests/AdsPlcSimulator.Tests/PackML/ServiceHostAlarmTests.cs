@@ -41,6 +41,47 @@ public class ServiceHostAlarmTests
 
     private static void ReleaseAck(HostFixture fixture) => fixture.Write($"{Module}.ModuleCtrl.AlarmAckRequest.bChangeRequest", false);
 
+    [Fact]
+    public void Alarm_reset_request_and_reply_run_through_the_module_image()
+    {
+        const string resetType = """
+            TYPE ST_AlarmResetRequest : STRUCT
+                RequestId : UDINT; Command : INT; MainErrorId : UDINT; ServiceId : UDINT; ChangeRequest : BOOL;
+            END_STRUCT END_TYPE
+            """;
+        string declarations = resetType + Environment.NewLine + HostFixture.AlarmDeclarations
+            .Replace("TYPE ST_ModuleCtrl : STRUCT", "TYPE ST_ModuleCtrl : STRUCT AlarmResetRequest : ST_AlarmResetRequest;")
+            .Replace("DuplicateId : UDINT;", "DuplicateId : UDINT; ResetResponseId : UDINT; ResetAccepted : BOOL; ResetError : INT; ResetClearedCount : UINT;");
+        HostFixture fixture = NewFixture(declarations: declarations);
+        fixture.Host.SetModuleAlarm(Module, 30, 0, "hook", AlarmSeverity.ManualResetAlarm, "", true);
+        fixture.Scan();
+        SendAck(fixture, 8, AlarmAckCommand.AcknowledgeOne, 30);
+
+        const string request = Module + ".ModuleCtrl.AlarmResetRequest";
+        fixture.Write(request + ".Command", (long)AlarmResetCommand.ResetOne);
+        fixture.Write(request + ".MainErrorId", 30L);
+        fixture.Write(request + ".RequestId", 8L);
+        fixture.Write(request + ".ChangeRequest", true);
+        fixture.Scan();
+        Assert.Equal(8, AlarmStatus(fixture, "ResetResponseId"));
+        Assert.Equal((long)AlarmResetError.NotResettable, AlarmStatus(fixture, "ResetError"));
+        Assert.Equal(0, AlarmStatus(fixture, "ResetAccepted"));
+        Assert.Equal(0, AlarmStatus(fixture, "ResetClearedCount"));
+
+        fixture.Write(request + ".ChangeRequest", false);
+        fixture.Host.SetModuleAlarm(Module, 30, 0, "hook", AlarmSeverity.ManualResetAlarm, "", false);
+        fixture.Scan();
+        Assert.Equal(30, ListNum(fixture, 1, "MainErrorId"));
+        fixture.Write(request + ".RequestId", 9L);
+        fixture.Write(request + ".ChangeRequest", true);
+        fixture.Scan();
+        Assert.Equal(9, AlarmStatus(fixture, "ResetResponseId"));
+        Assert.Equal(1, AlarmStatus(fixture, "ResetAccepted"));
+        Assert.Equal(0, AlarmStatus(fixture, "ResetError"));
+        Assert.Equal(1, AlarmStatus(fixture, "ResetClearedCount"));
+        Assert.Equal(0, ListNum(fixture, 1, "MainErrorId"));
+    }
+
     private static void AbortServiceA(HostFixture fixture)
     {
         fixture.ServiceCommand(1, "A", PackMLCommand.Abort, 10);

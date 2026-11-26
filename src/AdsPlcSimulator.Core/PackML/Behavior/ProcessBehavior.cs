@@ -6,7 +6,10 @@ namespace AdsPlcSimulator.Core.PackML.Behavior;
 /// <param name="Cycle">Null: no cycles.</param>
 public sealed record ProcessBehavior(
     string CountField, int MaxCount, string TimeField, ProcessCycle? Cycle,
-    IReadOnlyList<ProcessCheck> Checks, IReadOnlyList<ProcessWrite> Writes);
+    IReadOnlyList<ProcessCheck> Checks, IReadOnlyList<ProcessWrite> Writes, ProcessTraceOptions? Trace = null);
+
+/// <summary>Publishes PLC time records and validates the step plan during Starting.</summary>
+public sealed record ProcessTraceOptions(uint CountErrorId, uint StepErrorId, uint CycleErrorId);
 
 /// <param name="ControlField">e.g. "ProcessSteps[i].CycleControl"; StartValue opens a cycle, EndValue closes it, other values do nothing.</param>
 /// <param name="CountField">e.g. "ProcessSteps[i].CycleCount"; read on the Start step.</param>
